@@ -1,0 +1,58 @@
+# AI Prompt and Iteration Log
+
+Purpose: record how AI assistance was used, what was accepted or rejected, and why. Supports the HCI course's process documentation and makes decisions auditable.
+
+## How to log
+
+One entry per significant AI interaction (a plan, a generated file, a review). Keep prompts short or link to them. Never paste secrets or personal data.
+
+## Entry template
+
+```
+### <YYYY-MM-DD> · <task ID> · <short title>
+- Tool / model:
+- Goal:
+- Prompt (summary or link):
+- Output (files or summary):
+- Accepted / changed / rejected, and why:
+- Checks run (tests, review):
+- Decisions raised (I-numbers):
+- Time spent:
+```
+
+## Entries
+
+### 2026-12-03 · Planning · Implementation specification package
+- Tool / model: Claude (Opus 5.5)
+- Goal: Turn SDD v1.5, the UX spec, and the Lovable plan into implementation specs without changing rules.
+- Output: `docs/specs/00–10`, SOURCES-REVIEW, OPEN-DECISIONS, RTM, TEST-PLAN, SECURITY, ARCHITECTURE, WORKFLOW, CLAUDE.md; UX spec v1.2 inline status tags.
+- Accepted / changed / rejected: pending owner review.
+- Checks run: cross-checked against the 9 migrations (function signatures, grants, constraints) and SDD §3, §6, §7.
+- Decisions raised: I-1, I-2, I-3, I-4, I-5, I-6, I-7, I-8, I-9, I-10, I-11, I-12, I-13, I-14, I-15.
+
+### 2026-12-03 · Planning · Owner rulings on the eight P0-blocking issues
+- Tool / model: Claude (Opus 5.5)
+- Goal: Record owner decisions I-1, I-2, I-6, I-8, I-9, I-11, I-12, I-14, I-15 across the decisions register, specs, RTM, UX spec, and supporting docs, without changing approved rules beyond the rulings.
+- Output: OPEN-DECISIONS §1 records; specs 01–06, 08–10 and the sequence updated; RTM §5 (FR-006 ambiguity); SOURCES-REVIEW statuses; UX spec v1.3; SECURITY, ARCHITECTURE, TEST-PLAN updated.
+- Verification: confirmed in `20261203220008_rls_and_grants.sql` (line 33) that `authenticated` may update `profiles.username`; flagged as migration M-2 per the I-6 ruling.
+- Accepted / changed / rejected: pending owner review. M-1 and M-2 specified, not generated.
+- Decisions raised: M-1 contract review; M-2 approval; I-1 recorded as an explicit exception to D17; SDD documentation update.
+
+### 2026-12-03 · MIG-1, MIG-2 · Username availability function and username immutability
+- Tool / model: Claude (Opus 5.5)
+- Goal: Generate migrations 10 and 11 under the owner's conditions, with tests T32 and T33.
+- Output: `supabase/migrations/20261203220010_username_availability.sql`, `20261203220011_username_immutable.sql`; `supabase/tests/032_*.test.sql`, `033_*.test.sql`; SECURITY.md §5; SDD-AMENDMENT-M1-M2.md.
+- Checks run: fresh PostgreSQL 16.15 with the Supabase stand-in; migrations 1–9 applied unchanged; confirmed the pre-M-2 bypass (owner changed own username); applied 10–11; T32 31/31 and T33 24/24 pass using a pgTAP stand-in; rollback statements executed in a rolled-back transaction.
+- Choices: input normalization trims whitespace only (uppercase reported unavailable, not lowercased); DEFINER owner is the migration role (dedicated role rejected, see SECURITY.md §5.3).
+- Accepted / changed / rejected: pending owner review.
+
+### 2026-12-03 · MIG-1, MIG-2 · Revision after owner review (22:53 ET)
+- Findings: (1) under `search_path = ''`, a bare `=` on citext resolved to text = text; M-1 now uses `OPERATOR(extensions.=)` (index-only scan confirmed). Same latent issue in migration 7 recorded as F-1, not changed. (2) M-1 trimmed input but sign-up does not; trimming removed so both accept exactly the same strings. (3) Migration 8 granted column-level UPDATE(username); M-2 now also revokes it explicitly.
+- Verified effective privileges with has_table_privilege / has_column_privilege and attacl before and after; raw SQL behavior checks; T32 36/36, T33 26/26 on the pgTAP stand-in.
+- Not done: real pgTAP / `supabase test db` (no network, no pgTAP, no Supabase CLI, no Docker daemon in the sandbox). Nothing applied to any remote project.
+
+### 2026-12-03 · MIG-3 · F-1 citext username lookups (migration 12)
+- Owner decision: fix F-1 by a new migration; do not edit migration 7.
+- Output: `supabase/migrations/20261203220012_citext_username_lookups.sql` (generated programmatically from migration 7's text; diff = 4 predicates); `supabase/tests/034_citext_username_lookups.test.sql`; DB-MIGRATION-TEST-INSTRUCTIONS.md; SECURITY, OPEN-DECISIONS, TEST-PLAN, RTM, sequence updated.
+- Checks: function properties (DEFINER, STABLE, search_path, owner, ACL, result) identical before and after; EXPLAIN shows an index condition for the new predicate and only a filter for the old; T32 36, T33 26, T34 36 all pass on the stand-in. First draft of the index test passed for the wrong reason (a full index scan with a filter also names the index); tightened to require an "Index Cond".
+- Status: migrations 10–12 pending real `supabase test db`. Nothing applied remotely. FND and AUTH-1 cleared by the owner to proceed independently; not started in this session.

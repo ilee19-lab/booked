@@ -1,0 +1,109 @@
+# Requirements Traceability Matrix (RTM)
+
+| | |
+|---|---|
+| **Baseline** | PRD draft as amended by SDD v1.5 §3 (FR-039–045, FR-020a, US-008a/b, US-013–017) |
+| **Status column** | Planned → In progress → Implemented → Verified. All rows start at **Planned**. |
+| **Tests** | T-numbers = SDD security and behavior tests (pgTAP). PW = Playwright flow. AX = axe scan. U = unit. M = manual. |
+
+## 1. Functional requirements
+
+| Req | Summary | Pri | Spec · REQ | Task | Tests | Status |
+|---|---|---|---|---|---|---|
+| FR-001 | Create account | P0 | 02 · AUTH-01 | AUTH-2 | U zod; trigger pgTAP; T32; PW F1 | Planned (M-1) |
+| FR-002 | Log in / out | P0 | 02 · AUTH-02; 09 · SET-02 | AUTH-1, SET-1 | PW F1, F8 | Planned |
+| FR-003 | Validate registration fields, incl. live username availability (I-1) | P0 | 02 · AUTH-03 | MIG-1, AUTH-2 | U; component; T32; PW error paths | Planned (M-1) |
+| FR-004 | Block guests | P0 | 01 · FND-04; 02 · AUTH-04 | FND-4 | U middleware; T6; anon API check | Planned |
+| FR-005 | Create profile | P0 | 02 · AUTH-07 | AUTH-2, AUTH-3 | PW F1 | Planned |
+| FR-006 | Edit name, bio, image (P0); interests (**P1**, see §5) | P0 / P1 | 03 · PROF-01, PROF-09, PROF-10 | MIG-2, PROF-3; QUIZ-2 (P1) | PW; T33; U strict schema; M avatar metadata | Planned (M-2) |
+| FR-007 | Show interests and activity | P0 | 03 · PROF-02 | PROF-1 | PW; T1–T4 | Planned |
+| FR-008 | View accessible profiles | P0 | 03 · PROF-03 | PROF-2 | T1, T4, T34; PW P3 variants | Planned (migration 12) |
+| FR-009 | Provide quiz | P0 | 04 · QUIZ-01 | QUIZ-1 | PW O3 | Planned |
+| FR-010 | Collect genres, themes, interests | P0 | 04 · QUIZ-02 | QUIZ-1 | pgTAP tags | Planned (content external) |
+| FR-011 | Validate quiz responses | P0 | 04 · QUIZ-03 | QUIZ-1 | pgTAP `submit_quiz`; U | Planned |
+| FR-012 | Save responses | P0 | 04 · QUIZ-04 | QUIZ-1 | pgTAP | Planned |
+| FR-013 | Update preferences (incl. FR-006 interest editing, I-8) | P1 | 04 · QUIZ-07; 03 · PROF-09 | QUIZ-2 | pgTAP retake; PW F11 | Planned |
+| FR-014 | Browse books | P0 | 05 · DISC-01 | DISC-2 | PW F2 | Planned (fixtures until D10) |
+| FR-015 | Title, author, description, cover | P0 | 05 · DISC-02 | DISC-2, DISC-3 | PW; M placeholder | Planned (placeholder until D10) |
+| FR-016 | Personalized recommendations (up to 10, never padded, I-14) | P0 | 05 · DISC-03, DISC-06 | DISC-1 | pgTAP rebuild; PW F1 incl. fewer-than-10 | Planned |
+| FR-017 | Compare preferences with book tags | P0 | 05 · DISC-04 | DISC-1 | pgTAP; U explanation | Planned |
+| FR-018 | Details from results | P0 | 05 · DISC-05 | DISC-1, DISC-2 | PW F2 | Planned |
+| FR-019 | Search | P1 | 05 · DISC-12 | DISC-6 | PW | Planned |
+| FR-020 | Organize books | P1 | 09 · SET-06 | SET-3 | PW | Planned |
+| FR-020a | Save to Want to Read; never overwrite an existing status (I-2) | P0 | 05 · DISC-11; 03 · PROF-06 | DISC-5, PROF-1 | PW F2 read-back; PW no-overwrite | Planned |
+| FR-021 | Status categories | P1 | 09 · SET-06 | SET-3 | pgTAP enum (R6) | Planned |
+| FR-022 | Saved books on profile | P1 | 09 · SET-06 | SET-3 | PW | Planned |
+| FR-023 | Submit rating | P0 | 06 · POST-01 | POST-2 | pgTAP CHECK; PW F3 | Planned |
+| FR-024 | Publish review (book picker per I-15) | P0 | 06 · POST-02–04 | POST-2 | pgTAP unique index; PW F3 incl. picker | Planned |
+| FR-025 | Ratings and reviews on book page | P0 | 05 · DISC-09, DISC-10 | DISC-3, DISC-4 | pgTAP D4/D4a; PW | Planned |
+| FR-026 | Edit / delete own reviews | P1 | 06 · POST-08 | POST-4 | pgTAP grants; PW | Planned |
+| FR-027 | Authenticated feed | P0 | 07 · FEED-01 | FEED-1 | PW; anon check | Planned |
+| FR-028 | Reviews and updates in feed | P0 | 07 · FEED-02, FEED-05 | FEED-1 | pgTAP `get_feed` | Planned |
+| FR-029 | Identify author | P0 | 07 · FEED-03 | FEED-1 | PW | Planned |
+| FR-030 | Like posts | P1 | 07 · FEED-07 | FEED-2 | pgTAP D12c | Planned |
+| FR-031 | Comment on posts | P1 | 07 · FEED-08, FEED-09 | FEED-3 | pgTAP D12; PW F6 | Planned |
+| FR-032 | Follow readers | P1 | 08 · SOC-01 | SOC-1 | pgTAP follows; PW F5 | Planned |
+| FR-033 | Followed activity in feed | P1 | 07 · FEED-04 (amended by D7) | FEED-1 | pgTAP `get_feed` | Planned (as amended) |
+| FR-034 | Identify similar readers | P1 | 08 · SOC-03 | SOC-3 | pgTAP `suggest_readers` | Planned |
+| FR-035 | Compare shared genres/interests | P1 | 08 · SOC-03 | SOC-3 | pgTAP | Planned |
+| FR-036 | Show suggested readers and shared interests | P1 | 08 · SOC-03, SOC-04 | SOC-3 | pgTAP D6; PW F7 | Planned |
+| FR-037 | Private messaging | P2 | — | — | — | **Excluded from MVP** |
+| FR-038 | Restrict message access | P2 | — | — | — | **Excluded from MVP** |
+| FR-039 | Public / private profile (S1 copy per I-9) | P0 | 02 · AUTH-08; 03 · PROF-04; 09 · SET-01 | AUTH-4, PROF-2, SET-1 | T1–T5; PW F8 | Planned |
+| FR-040 | Follow requests | P1 | 08 · SOC-02 | SOC-1, SOC-2 | pgTAP incl. D19 test | Planned (D19 migration) |
+| FR-041 | Reading updates (book picker per I-15) | P0 | 06 · POST-05, POST-06 | POST-3 | pgTAP shelf trigger; PW F4 | Planned |
+| FR-042 | 13+ confirmation | P0 | 02 · AUTH-05 | AUTH-2 | pgTAP trigger; PW | Planned |
+| FR-043 | Block | P1 | 09 · SET-03, SET-04 | SET-2 | T-block tests; PW F9 | Planned |
+| FR-044 | Delete account | P1 | 09 · SET-05 | SET-5 | T31; PW F10 | Planned (I-5, I-7) |
+| FR-045 | Recommendation explanations | P0 | 05 · DISC-07 | DISC-1 | U formatter; PW | Planned |
+
+## 2. Nonfunctional requirements
+
+| Req | Summary | Spec | Verification | Status |
+|---|---|---|---|---|
+| NFR-001 | Consistent, accessible navigation | 01 | M; AX | Planned |
+| NFR-002 | Desktop, tablet, mobile | 01, 10 | M at 320/768/1024/1440; PW viewports | Planned |
+| NFR-003 | Keyboard and accessible labels | all | AX; M keyboard | Planned |
+| NFR-004 | Contrast | 01 (tokens) | AX; token contrast check | Planned (final after UX #1) |
+| NFR-005 | No noticeable delays | 10 | LCP ≤ 2.5 s check | Planned |
+| NFR-006 | Established authentication | 01, 02 | Supabase Auth; review | Planned |
+| NFR-007 | Authorization | all | T1–T30, T32–T34 | Planned |
+| NFR-008 | Privacy | 03, 05, 07 | T1–T24; network assertions | Planned |
+| NFR-009 | Reliability | 10 | PW suites green; M walkthroughs | Planned |
+| NFR-010 | Maintainability | 01 | Folder structure review | Planned |
+| NFR-011 | Browser compatibility | 10 | PW Chromium, Firefox, WebKit | Planned |
+
+## 3. User stories
+
+| Story | Pri | Specs | Flow | Status |
+|---|---|---|---|---|
+| US-001 Create account | P0 | 02 | F1 | Planned |
+| US-002 Create profile (interests from quiz in P0; editing P1, I-8) | P0 | 02, 03 | F1 | Planned |
+| US-003 Quiz | P0 | 04 | F1 | Planned |
+| US-004 Browse recommendations | P0 | 05 | F1, F2 | Planned |
+| US-005 Book details | P0 | 05 | F2 | Planned |
+| US-006 Rate and review | P0 | 06 | F3 | Planned |
+| US-007 Community feed | P0 | 07 | — | Planned |
+| US-008a Save to Want to Read | P0 | 05, 03 | F2 | Planned |
+| US-008b Organize by status | P1 | 09 | — | Planned |
+| US-009 Like and comment | P1 | 07 | F6 | Planned |
+| US-010 Follow readers | P1 | 08 | F5 | Planned |
+| US-011 Discover similar people | P1 | 08 | F7 | Planned |
+| US-012 Private message | P2 | — | — | **Excluded** |
+| US-013 Post reading updates | P0 | 06 | F4 | Planned |
+| US-014 Private profile | P0 | 02, 03, 09 | F8 | Planned |
+| US-015 Accept / decline requests | P1 | 08 | F5 | Planned |
+| US-016 Block | P1 | 09 | F9 | Planned |
+| US-017 Delete account | P1 | 09 | F10 | Planned |
+
+## 4. Coverage check
+
+- P0 FRs: 23 PRD (per SDD §7.1) + FR-020a, FR-039, FR-041, FR-042, FR-045 = **28**, all mapped to a spec, task, and test.
+- All P0-blocking I-numbers are decided (3 Dec 2026). Rows marked M-1 or M-2 cannot reach **Verified** until that migration (10 or 11) passes final review, is applied, and its test (T32, T33) passes under real pgTAP in CI. Both tests pass locally (3 Dec 2026).
+
+## 5. Priority ambiguity: FR-006 reading interests (I-8)
+
+- **Ambiguity:** the PRD lists FR-006 (P0) as including editing "reading interests", while FR-013 (update reading preferences) is P1. The UX spec places the interests editor in P1.
+- **Resolution (owner, 3 Dec 2026):** SDD v1.5 takes precedence. In P0, FR-006 covers display name, biography, and profile image; reading interests come from the quiz and are shown read-only (FR-007). Manual interest editing and quiz retakes are delivered with FR-013 in P1.
+- **Effect on coverage:** FR-006 is traced as P0 for name, bio, image and P1 for interests. The P0 count in §4 is unchanged (28), since FR-006 stays a P0 row.
+- **Doc fix:** when the PRD PDF is amended (SDD §3), FR-006 should be reworded to match.
