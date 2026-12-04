@@ -16,7 +16,7 @@
 | **Affected requirements** | FR-001, FR-003, SDD §6.1, D17 (guest access; see implication 3) |
 | **Affected specs** | 02 (AUTH-2), 10 (security tests), SECURITY.md, ARCHITECTURE.md, RTM |
 | **Implementation implications** | 1. New function, proposed contract: `public.is_username_available(p_username text) returns boolean`; `security definer`, `stable`, `set search_path = ''`; returns false for invalid format; compares case-insensitively (`citext`); returns no ids, names, or row data. 2. `grant execute` to `anon` and `authenticated` on this one function only. 3. **This is the only guest-callable function.** It is a narrow, owner-approved exception to D17 ("guests get no app data"): it reveals only whether a username is taken, which is inherent to any availability check. Residual risk: guests can probe whether usernames exist. Supabase's per-function rate limiting is not built in; app-level limits are P1 (ruling F, I-4). 4. The check is advisory: a race between check and submit is still possible, so the submit path also maps the unique-violation failure to "Username taken". 5. New pgTAP test **T32** (see §7). |
-| **Migration required** | **Yes: M-1** → `supabase/migrations/20261203220010_username_availability.sql`. Approved with conditions (3 Dec 2026, 22:46 ET); generated and verified locally; awaiting your final review. |
+| **Migration required** | **Yes: M-1** → `supabase/migrations/20261203220010_username_availability.sql`. Approved with conditions (3 Dec 2026, 22:46 ET); generated and verified locally; **final approval by the owner, 4 Dec 2026** (see §7). |
 
 ### I-8 · Reading interest editing — **Decided**
 
@@ -83,7 +83,7 @@
 | **Affected requirements** | FR-006, decision #11, NFR-007, SDD §6.3 (profiles column grant), R5 |
 | **Affected specs** | 03 (PROF-3), 02 (O1/O2 updates), 10, SECURITY.md, ARCHITECTURE.md |
 | **Implementation implications** | 1. App layer: one profile-update Server Action whose zod schema allowlists `display_name`, `bio`, `avatar_path` (P2/O1) and `visibility` (O2/S1 only); unknown keys rejected. 2. **Database enforcement needed before PROF-3 and AUTH-3 ship:** revoke the `username` column privilege. This changes an approved grant (SDD §6.3, R5), so it needs owner approval as a schema change. Sign-up is unaffected: `handle_new_user` inserts the username as a definer function. 3. New pgTAP test **T33**: an owner `update profiles set username = …` fails with a permission error. |
-| **Migration required** | **Yes: M-2** → `supabase/migrations/20261203220011_username_immutable.sql`. Approved (3 Dec 2026, 22:46 ET); generated and verified locally; awaiting your final review. |
+| **Migration required** | **Yes: M-2** → `supabase/migrations/20261203220011_username_immutable.sql`. Approved (3 Dec 2026, 22:46 ET); generated and verified locally; **final approval by the owner, 4 Dec 2026** (see §7). |
 
 ### I-11 · Hosting — **Decided**
 
@@ -160,11 +160,11 @@
 
 | ID | Migration | From | Status | Needed before |
 |---|---|---|---|---|
-| **M-1** | `20261203220010_username_availability.sql`: adds `public.is_username_available(text)`; PUBLIC revoked; EXECUTE to `anon`, `authenticated`. Revised: no DB trimming (matches sign-up exactly); explicit citext operator | I-1 | Conditionally approved; **revised; T32 36/36 on stand-in; real pgTAP run outstanding** | AUTH-2 |
-| **M-2** | `20261203220011_username_immutable.sql`: table-level UPDATE revoke **plus explicit `REVOKE UPDATE (username)`**; re-grant UPDATE on the four approved columns | I-6 | **Revised; effective privileges verified; T33 26/26 on stand-in; real pgTAP run outstanding** | AUTH-3, PROF-3, SET-1 |
-| **F-1** | `20261203220012_citext_username_lookups.sql`: re-creates `get_profile_card` and `get_follow_list` with `OPERATOR(extensions.=)` / `OPERATOR(extensions.>)`; migration 7 untouched | Owner decision 3 Dec 2026 (22:57 ET): fix by follow-up migration | **Generated; properties unchanged; index condition confirmed; T34 36/36 on stand-in** | PROF-2 (P3 lookups), SOC-2 (lists) |
+| **M-1** | `20261203220010_username_availability.sql`: adds `public.is_username_available(text)`; PUBLIC revoked; EXECUTE to `anon`, `authenticated`. Revised: no DB trimming (matches sign-up exactly); explicit citext operator | I-1 | **Final approval (owner, 4 Dec 2026).** T32 36/36 under real pgTAP (`supabase test db`, local stack) | AUTH-2 |
+| **M-2** | `20261203220011_username_immutable.sql`: table-level UPDATE revoke **plus explicit `REVOKE UPDATE (username)`**; re-grant UPDATE on the four approved columns | I-6 | **Final approval (owner, 4 Dec 2026).** T33 26/26 under real pgTAP; effective privileges verified (f, f, t, t, t, t) | AUTH-3, PROF-3, SET-1 |
+| **F-1** | `20261203220012_citext_username_lookups.sql`: re-creates `get_profile_card` and `get_follow_list` with `OPERATOR(extensions.=)` / `OPERATOR(extensions.>)`; migration 7 untouched | Owner decision 3 Dec 2026 (22:57 ET): fix by follow-up migration | **Final approval (owner, 4 Dec 2026).** T34 36/36 under real pgTAP; index condition confirmed | PROF-2 (P3 lookups), SOC-2 (lists) |
 
-**Approval status of migrations 10–12: pending.** Final approval requires a passing `supabase test db` run on the local Supabase stack (real pgTAP). Instructions: `docs/testing/DB-MIGRATION-TEST-INSTRUCTIONS.md`. Nothing is applied to the remote project.
+**Approval status of migrations 10–12: final approval given by the owner on 4 Dec 2026** (FND-2). Evidence: a `supabase test db` run on the local Supabase stack (CLI 3.5.0, Postgres 17.12) passed all 98 pgTAP assertions (T32 36/36, T33 26/26, T34 36/36), and the manual checks in `docs/testing/DB-MIGRATION-TEST-INSTRUCTIONS.md` passed (profile privileges f, f, t, t, t, t; citext `Index Cond`). Migrations 1–9 alone were also validated first. Nothing is applied to the remote project; remote environments are migrated later by the documented deployment process (spec 10).
 
 Condition checklist, permission changes, assumptions, bypass review, and rollback: `docs/security/SECURITY.md` §5. Proposed SDD text: `SDD-AMENDMENT-M1-M2.md`.
 
