@@ -1,7 +1,7 @@
-import Link from "next/link";
+import { MainNavLink } from "@/components/nav/MainNavLink";
 import { logOut } from "@/features/auth/actions";
 
-// Signed-in app frame. Slice version: wordmark, Discover (current), Log out.
+// Signed-in app frame. Slice version: wordmark, Discover (current only on /discover), Log out.
 // The full responsive navigation (sidebar / rail / bottom bar with Home, Discover, Profile and Post)
 // is deferred until those screens exist, so there are no dead-end links (approved slice plan).
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -14,13 +14,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         >
           <span className="font-heading text-2xl font-semibold">Booked.</span>
           <div className="flex items-center gap-2">
-            <Link
-              href="/discover"
-              aria-current="page"
-              className="border-accent inline-flex min-h-11 items-center border-b-2 px-3 font-semibold"
-            >
-              Discover
-            </Link>
+            <MainNavLink href="/discover">Discover</MainNavLink>
             <form action={logOut}>
               <button
                 type="submit"

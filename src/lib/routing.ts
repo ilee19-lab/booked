@@ -8,7 +8,7 @@ export const LOGIN = "/login";
 
 const GUEST_ONLY = ["/login", "/signup"];
 const ONBOARDING_PREFIX = "/onboarding";
-const APP_PREFIXES = ["/discover"];
+const APP_PREFIXES = ["/discover", "/books"];
 
 export type Area = "guest-only" | "public" | "onboarding" | "app";
 

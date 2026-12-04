@@ -3,6 +3,8 @@ import {
   authorLine,
   becauseYouLike,
   ratingSummary,
+  reviewDate,
+  reviewRating,
 } from "@/features/discovery/format";
 
 describe("becauseYouLike (D9 explanation)", () => {
@@ -28,9 +30,15 @@ describe("ratingSummary", () => {
     );
     expect(ratingSummary(undefined)).toBe("Fewer than 3 ratings");
   });
-  it("shows the average with one decimal", () => {
+  it("shows the average with two decimals (spec 05 §11: 4, 4, 5 → 4.33)", () => {
+    expect(ratingSummary({ rating_count: 3, rating_average: 4.33 })).toBe(
+      "4.33 out of 5 · 3 ratings",
+    );
     expect(ratingSummary({ rating_count: 4, rating_average: 4.25 })).toBe(
-      "4.3 out of 5 · 4 ratings",
+      "4.25 out of 5 · 4 ratings",
+    );
+    expect(ratingSummary({ rating_count: 12, rating_average: 4 })).toBe(
+      "4.00 out of 5 · 12 ratings",
     );
   });
 });
@@ -39,4 +47,13 @@ describe("authorLine", () => {
   it("joins authors", () => expect(authorLine(["A", "B"])).toBe("A, B"));
   it("falls back when empty", () =>
     expect(authorLine([])).toBe("Unknown author"));
+});
+
+describe("review card text (DISC-4)", () => {
+  it("states the rating in words", () =>
+    expect(reviewRating(4)).toBe("Rated 4 out of 5"));
+  it("formats the date in UTC so server and browser agree", () => {
+    expect(reviewDate("2026-12-04T23:30:00Z")).toBe("Dec 4, 2026");
+    expect(reviewDate("2026-12-05T00:30:00+02:00")).toBe("Dec 4, 2026");
+  });
 });

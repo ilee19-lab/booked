@@ -35,5 +35,13 @@ describe("redirectFor", () => {
 
   it("does not treat look-alike paths as protected", () => {
     expect(redirectFor("/discovery-guide", guest)).toBeNull();
+    expect(redirectFor("/bookshelf", guest)).toBeNull();
+  });
+
+  it("protects book detail pages like the rest of the app (DISC-3)", () => {
+    const id = "/books/00000000-0000-4000-8000-000000000001";
+    expect(redirectFor(id, guest)).toBe(LOGIN);
+    expect(redirectFor(id, newUser)).toBe(ONBOARDING_START);
+    expect(redirectFor(id, done)).toBeNull();
   });
 });

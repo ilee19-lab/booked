@@ -75,6 +75,20 @@ export const quizSubmissionSchema = z
   .max(100)
   .refine((ids) => new Set(ids).size === ids.length, "Duplicate answers");
 
+/** A book id from a URL or form (D2 route, Save to Want to Read). */
+export const bookIdSchema = z.uuid();
+
+/**
+ * Catalog browse position (DISC-2, I-3): the (title, id) of the book at a page edge, so paging is
+ * keyset based (title A–Z, ties broken by id). Lives in the URL, so Back restores the page.
+ */
+export const BROWSE_TITLE_MAX = 1000;
+export const browseCursorSchema = z.tuple([
+  z.string().min(1).max(BROWSE_TITLE_MAX),
+  bookIdSchema,
+]);
+export type BrowseCursor = z.infer<typeof browseCursorSchema>;
+
 /** First error message per field, for showing inline errors. */
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};

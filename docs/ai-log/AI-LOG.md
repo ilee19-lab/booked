@@ -97,3 +97,13 @@ One entry per significant AI interaction (a plan, a generated file, a review). K
 - Findings: no migration or security defect found. Notes: T13's follower update is filtered by RLS (no error, nothing changes); the CI `e2e` job will fail on `tests/e2e/slice.spec.ts`, which needs a running Supabase stack (pre-existing since the slice commit, outside FND-3; raised for decision).
 - Not done: T30 (deferred), T20 uploads, T3/T16 API checks, hosted re-run; CI not executed (no remote).
 - Status: pending owner review; commit proposed, not made.
+
+### 2026-12-04 · DISC-2–DISC-5 · Catalog browse, book detail, reviews, Save to Want to Read
+- Tool / model: Claude Code (Opus 5.5), owner's Windows machine; local Supabase only.
+- Goal: F2 (D1 → D2 → Save → back to D1). Branch `disc-2-5-book-detail` from `main`; nothing committed. Owner chose this before the password reset, which stays an outstanding P0 item (RTM §7).
+- Owner decisions used: (1) no Write review / Post update buttons until POST-2/3; (2) two-decimal ratings everywhere; (3) keyset Next / Previous, 24 per page, title A–Z with id tiebreak, position in the URL; (4) P1 read-back waits for PROF-1, a D2 reload proves the save meanwhile; (5) e2e review data created through the normal API, each reader posting their own review under RLS, no service key.
+- Output: `BookCard`, `MainNavLink`; browse cursor (`src/features/discovery/cursor.ts`) and `getCatalogPage`; D2 route `src/app/(app)/books/[id]/` (page, not-found, loading, error); `src/features/books/` (query, `shelfState`, `saveToWantToRead`, `SaveButton`); zod `bookIdSchema`, `browseCursorSchema`; `/books` added to protected routes; tests `browse-cursor`, `save-button`, extended `discovery-format` and `routing`; `tests/e2e/discover.spec.ts` with helper `tests/e2e/support/readers.ts`.
+- Accepted / changed / rejected: the first D2 version failed on every book: posts link to profiles twice (author, and through likes), so the embed now names `posts_author_id_fkey`. The e2e caught that Back after Save lost the D1 scroll position: `revalidatePath` in the Save action cleared the browser's page cache, so it was removed (D2 shows the new state itself and is rendered fresh on each visit; recommendations only change on Refresh). Keyset paging uses two plain filters instead of a hand-built `or=` string, so titles with commas or quotes need no escaping. The e2e uses 10 Auth sign-ups/sign-ins per desktop project (local limit 30 per 5 minutes per IP), gives each engine its own book, and deletes its reviews afterwards.
+- Checks run: see the DISC rows in RTM §6 and the task report.
+- Not done: P1 read-back (PROF-1); items in RTM §7.
+- Status: pending owner review; commit proposed, not made.

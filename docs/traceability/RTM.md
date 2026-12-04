@@ -23,19 +23,19 @@
 | FR-011 | Validate quiz responses | P0 | 04 · QUIZ-03 | QUIZ-1 | pgTAP `submit_quiz`; U | Planned |
 | FR-012 | Save responses | P0 | 04 · QUIZ-04 | QUIZ-1 | pgTAP | Planned |
 | FR-013 | Update preferences (incl. FR-006 interest editing, I-8) | P1 | 04 · QUIZ-07; 03 · PROF-09 | QUIZ-2 | pgTAP retake; PW F11 | Planned |
-| FR-014 | Browse books | P0 | 05 · DISC-01 | DISC-2 | PW F2 | Planned (fixtures until D10) |
-| FR-015 | Title, author, description, cover | P0 | 05 · DISC-02 | DISC-2, DISC-3 | PW; M placeholder | Planned (placeholder until D10) |
+| FR-014 | Browse books | P0 | 05 · DISC-01 | DISC-2 | U `browse-cursor`; PW F2 (browse, Next page, Back) | Implemented locally, pending owner review (fixtures until D10) |
+| FR-015 | Title, author, description, cover | P0 | 05 · DISC-02 | DISC-2, DISC-3 | PW F2 (D2 header, description); M placeholder | Implemented locally, pending owner review (placeholder until D10) |
 | FR-016 | Personalized recommendations (up to 10, never padded, I-14) | P0 | 05 · DISC-03, DISC-06 | DISC-1 | pgTAP rebuild; PW F1 incl. fewer-than-10 | Planned |
 | FR-017 | Compare preferences with book tags | P0 | 05 · DISC-04 | DISC-1 | pgTAP; U explanation | Planned |
-| FR-018 | Details from results | P0 | 05 · DISC-05 | DISC-1, DISC-2 | PW F2 | Planned |
+| FR-018 | Details from results | P0 | 05 · DISC-05 | DISC-1, DISC-2, DISC-3 | PW F2 (card → D2) | Implemented locally, pending owner review |
 | FR-019 | Search | P1 | 05 · DISC-12 | DISC-6 | PW | Planned |
 | FR-020 | Organize books | P1 | 09 · SET-06 | SET-3 | PW | Planned |
-| FR-020a | Save to Want to Read; never overwrite an existing status (I-2) | P0 | 05 · DISC-11; 03 · PROF-06 | DISC-5, PROF-1 | PW F2 read-back; PW no-overwrite | Planned |
+| FR-020a | Save to Want to Read; never overwrite an existing status (I-2) | P0 | 05 · DISC-11; 03 · PROF-06 | DISC-5, PROF-1 | C `save-button`; PW F2 save + D2 reload; PW no-overwrite (conflict keeps Currently Reading); **P1 read-back added with PROF-1** | Partly implemented (DISC-5 side), pending owner review; P1 read-back outstanding |
 | FR-021 | Status categories | P1 | 09 · SET-06 | SET-3 | pgTAP enum (R6) | Planned |
 | FR-022 | Saved books on profile | P1 | 09 · SET-06 | SET-3 | PW | Planned |
 | FR-023 | Submit rating | P0 | 06 · POST-01 | POST-2 | pgTAP CHECK; PW F3 | Planned |
 | FR-024 | Publish review (book picker per I-15) | P0 | 06 · POST-02–04 | POST-2 | pgTAP unique index; PW F3 incl. picker | Planned |
-| FR-025 | Ratings and reviews on book page | P0 | 05 · DISC-09, DISC-10 | DISC-3, DISC-4 | pgTAP D4/D4a; PW | Planned |
+| FR-025 | Ratings and reviews on book page | P0 | 05 · DISC-09, DISC-10 | DISC-3, DISC-4 | pgTAP D4/D4a (T17–T24); U `discovery-format`; PW F2 (2 ratings → "Fewer than 3 ratings"; 4, 4, 5 → "4.33 out of 5 · 3 ratings"; private review absent) | Implemented locally, pending owner review |
 | FR-026 | Edit / delete own reviews | P1 | 06 · POST-08 | POST-4 | pgTAP grants; PW | Planned |
 | FR-027 | Authenticated feed | P0 | 07 · FEED-01 | FEED-1 | PW; anon check | Planned |
 | FR-028 | Reviews and updates in feed | P0 | 07 · FEED-02, FEED-05 | FEED-1 | pgTAP `get_feed` | Planned |
@@ -126,6 +126,10 @@ Foundation tasks implement no FR directly; they enable the rows above. Statuses 
 | QUIZ-1 · O3 quiz, client limits, one `submit_quiz` call, → D1 | FR-009–FR-012; REQ-QUIZ-01–06, US-003 | U `quiz-logic` (grouping, max cap, single choice, genre required, 22023 mapping); PW genre-missing, max-3 disables, Back keeps answers, submit → D1; AX O3 | Implemented and verified locally (4 Dec 2026); **pending owner review**; uncommitted on branch `fnd-4-supabase-clients`. Layout uses one group per view on every size (UX #6 is open; mobile one-question view not built). |
 | DISC-1 · D1 recommendations (≤ 10, never padded), explanations, Refresh | FR-016, FR-017, I-14, D9 (FR-018 needs D2, deferred) | U `discovery-format` ("Because you like …", rating threshold); PW D1 shows 1–10 cards with explanations, Refresh; AX D1 | Implemented and verified locally (4 Dec 2026); **pending owner review**; uncommitted on branch `fnd-4-supabase-clients`. Cards are not links (D2 deferred); empty-state copy provisional (UX #10 open). |
 | FND-3 · pgTAP security suite T1–T30 in `supabase/tests/001–030`, shared transactional fixtures (users A–E), CI `database` job | NFR-007; SDD §6.5, §9.4, §5.5, §12.8, §17.2; REQ-FND (pgTAP in CI) | 188 new assertions (185 pass, 3 skipped as deferred) + T32–T34 98 = **286, 0 failing**, twice in a row, local Postgres 17.12; 5 planted regressions each caught; per-T status in §8 | Implemented and verified locally (4 Dec 2026); **pending owner review**; uncommitted on branch `fnd-3-pgtap-suite`. CI job not executed (no GitHub remote). |
+| DISC-2 · D1 catalog browse: shared book card (one link to D2), 24 per page, title A–Z with id tiebreak (I-3), keyset Next / Previous with the position in the URL | FR-014, FR-018, REQ-DISC-01, UX §4.1 | U `browse-cursor` (round-trip, malformed → first page, direction); U `routing` (`/books/*` protected); PW F2 browse + Next page + Back to same page and scroll; AX D1 | Implemented and verified locally (4 Dec 2026); **pending owner review**; uncommitted on branch `disc-2-5-book-detail`. Rating format now two decimals everywhere ("4.33 out of 5 · 3 ratings", owner decision 2). |
+| DISC-3 · D2 book detail: header (placeholder cover, title, authors, first published year, rating summary), description; not found, loading, error states; Discover nav marked current only on D1 | FR-015, FR-018, FR-025, UX D2 | PW F2 D2 content; PW not-found (unknown and malformed ids); PW guest → log in; AX D2 and not-found | Implemented and verified locally (4 Dec 2026); **pending owner review**; same branch. Write review / Post update omitted until POST-2/3 (owner decision 1, no dead ends). No page count (D10). |
+| DISC-4 · D2 reviews: newest first, read under RLS, rating as text, rating-only rows listed | FR-025, D4, D4a | U `discovery-format` (rating text, UTC date); PW F2 (private reviewer's review absent with no placeholder, their rating counted); pgTAP T17–T24 | Implemented and verified locally (4 Dec 2026); **pending owner review**; same branch. Rating-only rows listed per the suggested default of [Open · Visual review #8]. Reader names are not links until P3 exists (PROF-2). Up to 50 reviews shown. |
+| DISC-5 · D2 Save to Want to Read (insert only, I-2) | FR-020a, I-2 | U `shelfState`; C `save-button` (save, conflict shows stored status, error keeps button, no Save for existing rows); PW F2 save → confirmation → reload still saved; PW conflict keeps Currently Reading | Implemented and verified locally (4 Dec 2026); **pending owner review**; same branch. P1 read-back test outstanding until PROF-1 (owner decision 4). Status wording is the UX example text ([Open · Wireframing]). |
 
 ## 7. Outstanding and deferred (after the first vertical slice)
 
@@ -137,14 +141,18 @@ Approved deferrals, kept here so nothing is lost:
   - **T3, T16** black-box Data API checks (anon key, user session over HTTP): deferred to OPS-1.
   - **T29** and the whole suite on the hosted Supabase project (SDD §17.2): outstanding until the owner approves a remote environment.
   - CI `database` job written but never run (no GitHub remote).
-- **AUTH-1** password reset (G3 reset flow).
+- **AUTH-1 password reset (G3 reset flow): OUTSTANDING P0, next task** (owner chose DISC-2–5 first; still in scope). Approved decisions (4 Dec 2026): (1) token links through a new email template; (2) sign the reader out after a successful update and show "Password updated" on log in; (3) show "At least 6 characters" from one constant that mirrors `config.jsonc`; (4) the same generic "email sent" message whether or not an account exists.
 - **AUTH-3** avatar upload (decision 5b).
 - **FND-6** seed users A–E.
 - **FND-5** full responsive navigation by breakpoint.
-- **DISC-2–DISC-5** (catalog browse, D2 detail, reviews, Save to Want to Read). Until DISC-3 lands, D1 cards are not links and completed users land on `/discover` (H1 not built).
+- **DISC-2–DISC-5** done locally (see §6), pending owner review. What remains of them:
+  - **FR-020a P1 read-back** (spec 05 §11 "the book is listed on P1"): added to the F2 test with PROF-1.
+  - **Write review / Post update** on D2: added with POST-2 / POST-3.
+  - Reader names on D2 review cards link to P3 / P1 with PROF-1 / PROF-2.
+  - Completed users still land on `/discover` (H1 not built).
 - **PROF-1–3, POST-1–3, FEED-1, SET-1, OPS-1** (rest of P0).
-- Open items used with provisional defaults, not finalized: UX #6 (one group per view on all sizes), UX #10 (D1 empty-state copy), draft quiz and tag content.
-- Known issues: Firefox does not start on this Windows build (environment); forms submitted before the page's JavaScript loads reload the page without saving (now `method="post"`, so nothing appears in the URL).
+- Open items used with provisional defaults, not finalized: UX #6 (one group per view on all sizes), UX #10 (D1 empty-state copy), draft quiz and tag content, Visual review #8 (rating-only reviews listed on D2), D2 shelf-status wording, UX #13 (up to 3 explanation tags), D1 grid columns.
+- Known issues: if the reader fully reloads D2 and then presses Back, the browser returns to D1 at the top, not the saved scroll position (the page itself is right); normal D1 → D2 → Back keeps the position. No (title, id) index on `books` for browse paging: fine for the fixture catalog, worth reviewing with the catalog import (would need an approved migration). Firefox does not start on this Windows build (environment); forms submitted before the page's JavaScript loads reload the page without saving (now `method="post"`, so nothing appears in the URL).
 
 ## 8. Security test suite T1–T30 (FND-3)
 
