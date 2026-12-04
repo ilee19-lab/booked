@@ -1,6 +1,5 @@
 # Screenshots
 
-
 | File                     | Screen                        | What should be visible                                                          |
 | ------------------------ | ----------------------------- | ------------------------------------------------------------------------------- |
 | `01-landing.png`         | G1 Landing                    | Booked. intro and the Sign up / Log in actions                                  |
@@ -15,6 +14,3 @@
 | `10-write-review.png`    | H2 Write a review             | Stars selected (ideally with the keyboard focus ring visible) and review text   |
 | `11-home-feed.png`       | H1 Home                       | The feed showing the published review                                           |
 | `12-my-profile.png`      | P1 My profile                 | Name, @username, quiz interests, Want to Read and Reviews                       |
-
-
-
