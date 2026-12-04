@@ -44,7 +44,10 @@ jobs:
       - run: supabase test db
 
   e2e:
-    name: Playwright + axe smoke (Chromium)
+    # The slice tests (tests/e2e/slice.spec.ts) sign up, read the verification email from Mailpit, and walk
+    # onboarding, so this job starts its own throwaway local Supabase stack (migrations + DRAFT seed), separate
+    # from the database job. Only the services the app uses run: Postgres, Auth, REST, the API gateway and Mailpit.
+    name: Playwright + axe (Chromium, local Supabase)
     runs-on: ubuntu-latest
     needs: checks
     steps:
@@ -53,7 +56,20 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
       - run: npm ci
+      - run: supabase start -x realtime,storage-api,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
+      # Build .env.local from the stack just started: only the local API URL and the publishable (browser) key.
+      # These are generated for this runner and discarded with it; no repository secret is used or stored.
+      - name: Write .env.local for the local stack
+        run: |
+          supabase status -o env \
+            | grep -E '^(API_URL|PUBLISHABLE_KEY)=' \
+            | sed -E 's/^API_URL=/NEXT_PUBLIC_SUPABASE_URL=/; s/^PUBLISHABLE_KEY=/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=/; s/"//g' \
+            > .env.local
+          test "$(grep -c . .env.local)" -eq 2
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --project=chromium-mobile --project=chromium-tablet --project=chromium-desktop
       - uses: actions/upload-artifact@v4
