@@ -52,7 +52,7 @@ This saved time and kept the owner in control of every decision that matters.
 | 4 Dec | Rehearsal, POST-2, FEED-1 | Rebuilt the database from scratch and re-ran everything; then reviews and the home feed | Approved the reset and the Saturday plan |
 | 4 Dec | Final testing (Sunday plan) | Full re-run of every check; this summary | — |
 
-Git history on `main`: nine local commits, each approved by the owner (`5c36f71` baseline through `b2f4e66` Saturday). There is no remote repository and nothing has been pushed.
+Git history on `main`: nine local commits, each approved by the owner (`5c36f71` baseline through `b2f4e66` Saturday). With the owner's approval, the project was then published as the public repository https://github.com/ilee19-lab/booked (`main` at `d82d17e`, 4 Dec 2026).
 
 ## 3. What the AI produced, and what was changed or rejected
 
@@ -115,13 +115,14 @@ Run on `main` at `b2f4e66`, local Supabase stack (Postgres 17.12), Node 24.22.0.
 | Playwright + axe, WebKit (375 / 768 / 1440) | **20 passed, 4 skipped**, 0 failed |
 | Test data clean-up | 0 leftover test posts after both runs |
 | Accessibility (axe, serious and critical) | 0 issues on every tested screen |
+| GitHub Actions CI, first run (commit `d82d17e`) | **All 3 jobs passed**: verify, pgTAP, Playwright + axe on Chromium ([run 47439872717](https://github.com/ilee19-lab/booked/actions/runs/47439872717)) |
 
 The 4 skipped e2e tests are by design: the data-heavy journeys run once per engine at desktop width to stay under the local sign-in rate limit (30 per 5 minutes).
 
 ## 7. Limitations: what could not be verified
 
 - **Firefox** does not start on this Windows build (a system library error), even after reinstalling. It is an environment issue, not an app issue, and it is untested.
-- **CI** has never run: the workflow file exists, but there is no GitHub remote (by owner decision).
+- **CI** could not run until the project was published. Its first GitHub Actions run (4 Dec 2026, commit `d82d17e`) passed all three jobs. The nightly 9-project browser matrix is planned but not set up.
 - **Hosted Supabase** has not been tested. Everything ran on the local stack only; SDD §17.2 asks for a hosted re-run, which waits for owner approval of a remote environment.
 - **Seed content** (quiz, tags, books) is a draft written by the AI, with placeholder covers. Real catalog import waits for decision D10.
 - **The owner's own walkthrough and visual review** remain the final acceptance step. The visual design is provisional.

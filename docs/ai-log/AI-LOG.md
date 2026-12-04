@@ -132,3 +132,12 @@ One entry per significant AI interaction (a plan, a generated file, a review). K
 - Checks run: `npm run verify` green (87/87 unit and component tests, forbidden-pattern scan 66 files, build); `npm run db:test` 286 assertions, 0 failing; Playwright + axe on Chromium (20 passed, 4 skipped by design) and WebKit (20 passed, 4 skipped by design); leftover test posts after the run: 0.
 - Not done: Firefox (environment), CI (no remote), hosted Supabase (not approved); owner walkthrough remains the final acceptance step.
 - Status: pending owner review; commit proposed, not made.
+
+### 2026-12-04 · Publication · Public GitHub repository and first CI run
+- Tool / model: Claude Code (Opus 5.5), owner's Windows machine.
+- Goal: publish the complete project as a public GitHub repository for submission (owner request); no deployment.
+- Owner decisions used: owner created the empty public repository `ilee19-lab/booked` on github.com; keep the commit author email and `screenshots/03-email-verified.png` as they are; push `main` only.
+- Pre-upload audit: no secrets, keys or `.env.local` in any commit or working file; `.gitignore` covers env files, dependencies and build output; `.env.example` holds only placeholders; 68 README links resolve. Fixed two README tables that would not have rendered on GitHub (a missing column separator and a row split across lines), formatting only; committed with the README, screenshots and personas document (`f33f2ab`, `d82d17e`).
+- Output: `origin` = https://github.com/ilee19-lab/booked; `main` pushed at `d82d17e` (198 files); repository confirmed public; README renders with all tables and 7 embedded screenshots.
+- Checks run: first GitHub Actions run on `d82d17e` passed all three jobs (verify; pgTAP database security tests; Playwright + axe on Chromium with Supabase started in CI): https://github.com/ilee19-lab/booked/actions/runs/47439872717. README, RTM and AI-PROCESS-SUMMARY updated to replace "CI never ran"; earlier log entries left as written.
+- Not done: Firefox (environment), nightly browser matrix, hosted Supabase (not approved), deployment (not requested).

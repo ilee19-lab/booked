@@ -191,7 +191,7 @@ ChatGPT ── project plan → PRD → personas & journeys
 - **Tests that passed for the wrong reason.** A pgTAP index test accepted a full table scan. It was tightened to require a real index lookup ([`AI-LOG.md`](docs/ai-log/AI-LOG.md), MIG-3).
 - **Documentation drifting from reality.** The planning documents say "9 migrations", `config.toml` and `middleware.ts`. The project actually has 12 migrations, `config.jsonc` and `proxy.ts`. Each difference was reported rather than silently changed.
 - **Placeholder content.** The quiz questions, tags and 32 fixture books are a DRAFT written by AI. They still need human content review.
-- **Environment limits.** Firefox would not start on the development machine. Continuous integration never ran because there is no GitHub remote, and the hosted Supabase project was never tested.
+- **Environment limits.** Firefox would not start on the development machine. Continuous integration could not run until the project was published to GitHub (its first run passed on 4 Dec 2026), and the hosted Supabase project was never tested.
 - I treated the approved requirements as the source of truth. When Lovable's prototypes or ChatGPT's suggestions included ideas that didn't align with the project scope, I compared them against the PRD and design documents, clarified the requirements, and updated Claude's instructions. This helped prevent AI suggestions from unintentionally changing the project's direction.
 
 ### Trade-offs and challenges
@@ -359,11 +359,12 @@ Notes for the presenter:
 
 Final run on 4 Dec 2026, on the local Supabase stack (details in [`AI-PROCESS-SUMMARY.md`](docs/ai-log/AI-PROCESS-SUMMARY.md) §6 and [`RTM.md`](docs/traceability/RTM.md) §6):
 
-| Check                                                                         | Result                                            |
-| ----------------------------------------------------------------------------- | ------------------------------------------------- |
-| `npm run verify` (types, lint, format, unit and component tests, scan, build) | 87/87 tests pass; build OK                        |
-| `npm run db:test` (pgTAP T1–T30, T32–T34)                                     | 286 assertions, 0 failing (3 skipped as deferred) |
-| Playwright + axe, Chromium and WebKit at 375 / 768 / 1440 px                  | 20 passed, 4 skipped by design, per engine        |
-| Serious or critical accessibility issues                                      | 0                                                 |
+| Check                                                                                        | Result                                                                                               |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `npm run verify` (types, lint, format, unit and component tests, scan, build)                | 87/87 tests pass; build OK                                                                           |
+| `npm run db:test` (pgTAP T1–T30, T32–T34)                                                    | 286 assertions, 0 failing (3 skipped as deferred)                                                    |
+| Playwright + axe, Chromium and WebKit at 375 / 768 / 1440 px                                 | 20 passed, 4 skipped by design, per engine                                                           |
+| GitHub Actions CI (first run, commit `d82d17e`): verify, pgTAP, Playwright + axe on Chromium | All 3 jobs passed ([run 47439872717](https://github.com/ilee19-lab/booked/actions/runs/47439872717)) |
+| Serious or critical accessibility issues                                                     | 0                                                                                                    |
 
-Not run: Firefox (does not start on the development machine), GitHub Actions CI (no remote yet), hosted Supabase (not approved).
+Not run: Firefox (does not start on the development machine), hosted Supabase (not approved).
