@@ -46,6 +46,19 @@ async function expectNoAxeViolations(page: Page) {
   expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
 }
 
+// A cover image must come from the app's own image endpoint (Next.js image handling), never straight from
+// Open Library, and point at an Open Library cover-ID URL. The src may be a path or an absolute URL on the
+// app's origin, so it is parsed rather than matched as text. The image itself is not loaded here.
+async function expectAppServedCover(page: Page, src: string | null) {
+  expect(src, "cover has no src").not.toBeNull();
+  const url = new URL(src!, page.url());
+  expect(url.origin).toBe(new URL(page.url()).origin);
+  expect(url.pathname).toBe("/_next/image");
+  expect(url.searchParams.get("url")).toMatch(
+    /^https:\/\/covers\.openlibrary\.org\/b\/id\/[1-9]\d*-L\.jpg$/,
+  );
+}
+
 async function postReview(
   reader: Reader,
   bookId: string,
@@ -94,6 +107,14 @@ test.describe("F2 discover and save", () => {
       await postReview(reviewer, bookId, 4, "A gripping, atmospheric read.");
       await postReview(viewer, bookId, 4, null);
 
+      // Covers (D10 narrowed, migration 13): readers' browsers must never contact Open Library; the app server
+      // fetches covers through Next.js image handling. Recorded from here to the end of the flow.
+      const openLibraryRequests: string[] = [];
+      page.on("request", (req) => {
+        if (/openlibrary\.org|archive\.org/.test(new URL(req.url()).hostname))
+          openLibraryRequests.push(req.url());
+      });
+
       // Log in as the viewer (UI), land on D1.
       await gotoReady(page, "/login");
       await page.getByLabel("Email").fill(viewer.email);
@@ -136,6 +157,11 @@ test.describe("F2 discover and save", () => {
       const browse = page.getByRole("region", { name: "Browse" });
       const card = browse.getByRole("link", { name: new RegExp(`^${title}`) });
       await expect(browse.getByRole("listitem").first()).toBeVisible();
+      // Seed books show their cover: decorative (empty alt) and served by the app's own image endpoint. Only the
+      // markup is checked, so the test does not depend on Open Library being reachable.
+      const d1Cover = browse.getByTestId("book-cover").first();
+      await expect(d1Cover).toHaveAttribute("alt", "");
+      await expectAppServedCover(page, await d1Cover.getAttribute("src"));
       expect(await browse.getByRole("listitem").count()).toBeLessThanOrEqual(
         24,
       );
@@ -155,6 +181,10 @@ test.describe("F2 discover and save", () => {
       await expect(page).toHaveURL(new RegExp(`/books/${bookId}$`));
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
       await expect(page.getByText("First published")).toBeVisible();
+      const d2Cover = page.getByTestId("book-cover");
+      await expect(d2Cover).toHaveCount(1);
+      await expect(d2Cover).toHaveAttribute("alt", "");
+      await expectAppServedCover(page, await d2Cover.getAttribute("src"));
       await expect(
         page.getByRole("link", { name: "Discover" }),
       ).not.toHaveAttribute("aria-current", "page");
@@ -195,6 +225,8 @@ test.describe("F2 discover and save", () => {
       await expect(
         page.getByRole("button", { name: "Save to Want to Read" }),
       ).toHaveCount(0);
+
+      expect(openLibraryRequests, "browser contacted Open Library").toEqual([]);
 
       // P1 read-back (FR-020a, D18): the saved book is on My profile, with the reader's own review.
       await page.getByRole("link", { name: "Profile" }).click();

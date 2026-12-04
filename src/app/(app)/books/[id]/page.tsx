@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PlaceholderCover } from "@/components/books/PlaceholderCover";
+import { BookCover } from "@/components/books/BookCover";
 import { EmptyState, SuccessMessage } from "@/components/ui/Status";
 import { SaveButton } from "@/features/books/components/SaveButton";
 import { getBookDetail } from "@/features/books/queries";
@@ -37,7 +37,13 @@ export default async function BookPage({ params, searchParams }: Props) {
       {published ? <SuccessMessage>{REVIEW_PUBLISHED}</SuccessMessage> : null}
       <header className="flex flex-col gap-6 sm:flex-row">
         <div className="w-40 shrink-0 sm:w-48">
-          <PlaceholderCover seed={book.id} title={book.title} author={author} />
+          <BookCover
+            coverId={book.coverId}
+            seed={book.id}
+            title={book.title}
+            author={author}
+            sizes="(min-width: 640px) 192px, 160px"
+          />
         </div>
         <div className="flex flex-col gap-3">
           <h1 className="text-3xl font-semibold">{book.title}</h1>

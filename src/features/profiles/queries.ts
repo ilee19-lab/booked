@@ -23,6 +23,7 @@ export type ShelfBook = {
   bookId: string;
   title: string;
   authors: string[];
+  coverId: number | null;
   ratingCount: number | null;
   ratingAverage: number | null;
 };
@@ -82,7 +83,7 @@ export async function getMyProfilePage(): Promise<MyProfilePage> {
         .eq("user_id", profile.id),
       supabase
         .from("shelf_entries")
-        .select("book_id, added_at, books(id, title, authors)")
+        .select("book_id, added_at, books(id, title, authors, cover_id)")
         .eq("user_id", profile.id)
         .eq("status", "want_to_read")
         .order("added_at", { ascending: false })
@@ -138,6 +139,7 @@ export async function getMyProfilePage(): Promise<MyProfilePage> {
       bookId: b.id,
       title: b.title,
       authors: b.authors,
+      coverId: b.cover_id,
       ratingCount: stats.get(b.id)?.rating_count ?? null,
       ratingAverage: stats.get(b.id)?.rating_average ?? null,
     })),

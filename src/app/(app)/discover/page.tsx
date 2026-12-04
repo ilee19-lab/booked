@@ -55,6 +55,7 @@ export default async function DiscoverPage({
                   bookId={r.bookId}
                   title={r.title}
                   authors={r.authors}
+                  coverId={r.coverId}
                   ratingCount={r.ratingCount}
                   ratingAverage={r.ratingAverage}
                   because={becauseYouLike(r.tagNames)}

@@ -148,13 +148,28 @@
 
 | Dependency | Owner | Blocks | Stand-in |
 |---|---|---|---|
-| D10 Open Library provider test | Project team | OL columns, covers, production catalog | Placeholders; fixture books |
+| D10 Open Library provider test | Project team | OL columns, covers, production catalog | Placeholders; fixture books. **Narrowed for the 32 seed books (§6a)**; still required for any catalog import |
 | T30 merge rehearsal | Project team | Starter catalog import | Fixture books |
 | Final quiz questions (10: 6 direct, 4 fun, 3 groups) | Project team | Final O3 copy | Draft questions |
 | Final tag vocabulary (30–40) | Project team | Quiz options, explanations, D10 title list | Draft tags |
 | D19 follow-up migration approval | Owner | Spec 08 follow requests | None needed in P0 |
-| D10 follow-up migration approval (after D10) | Owner | Covers in UI and feed | Placeholders |
+| D10 follow-up migration approval (after D10) | Owner | Covers in UI and feed | Placeholders. **Migration 13 approved for three fields (§6a)**; cover in `get_feed` not included |
 | PRD PDF and project plan edits (SDD §3) | Project team | Documentation only | SDD §3 is authoritative |
+
+## 6a. D10 narrowed to the seed books (owner decision, 4 Dec 2026)
+
+The owner approved real covers for the 32 seed books ("option A", recommendations A–D). This narrows D10; it does not mark D10 as passed.
+
+| | Decision |
+|---|---|
+| **A · Scope** | D10 is narrowed to the 32 seed books, each matched to Open Library and checked by hand (`docs/testing/D10-SEED-COVER-CHECK.md`: 32/32 works, 32/32 covers; owner verification pending). **Future catalog imports stay conditional** on the full D10 test (50 titles) and the T30 merge rehearsal. |
+| **B · Migration 13** | `20261204220013_book_covers.sql` adds `ol_work_id`, `cover_id` and `cover_edition_key` to `books` (nullable; format checks; `ol_work_id` unique). **`page_count_median` stays out.** No RLS, policy or grant changes. Verified by T35 (26 assertions). |
+| **C · Image loading** | Option 2: covers load through Next.js image handling. The app server fetches the cover from `covers.openlibrary.org` (only `/b/id/…` paths are allowed), follows Open Library's redirect to archive.org, resizes and caches it for 30 days. Readers' browsers never contact Open Library. Redirect handling was verified before building (200, image/webp). |
+| **D · Local database** | Migration 13 and the 32 verified values were applied to the existing local database without a reset; demo accounts kept. |
+
+**What this changes in the specs.** Where a spec or the UX spec says "placeholder cover until D10" (spec 05 REQ-DISC-02 and §4, UX §4.1, D1, D2), seed books now show their real cover, and the placeholder stays the fallback for any book without a cover or whose image fails (UX §4.2). Those documents are not edited; this section is the amendment.
+
+**Still deferred, not removed:** the cover in `get_feed` and on H1 feed cards (spec 07: "no cover in feed cards until the D10 follow-up migration adds it to `get_feed`"); page counts; Open Library search and external results (DISC-6); the starter catalog import. The G1 landing page keeps placeholder covers (static, no database access, D17).
 
 ## 7. Migrations and documentation required by §1
 

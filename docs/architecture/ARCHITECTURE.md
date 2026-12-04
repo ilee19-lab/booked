@@ -19,7 +19,7 @@ Rule (SDD §8.1): authorization and data integrity live in SQL; everything else 
 
 ## 3. Data model (16 tables)
 
-profiles · books (core fields only until D10) · tags · book_tags · quiz_questions · quiz_options · quiz_option_tags · quiz_answers · user_preferences · shelf_entries · posts · post_likes · comments · follows · blocks · recommendations.
+profiles · books (core fields plus `ol_work_id`, `cover_id`, `cover_edition_key` from migration 13; D10 narrowed to the seed books) · tags · book_tags · quiz_questions · quiz_options · quiz_option_tags · quiz_answers · user_preferences · shelf_entries · posts · post_likes · comments · follows · blocks · recommendations.
 
 ## 4. Functions
 
@@ -38,8 +38,8 @@ profiles · books (core fields only until D10) · tags · book_tags · quiz_ques
 
 ## 6. Migration status
 
-9 baseline migrations, plus **migration 10** (M-1, `is_username_available`), **migration 11** (M-2, username immutable) and **migration 12** (F-1, citext username lookups), generated and verified locally; **final approval pending a real `supabase test db` run**. Later follow-ups, each needing owner approval: D19 trigger; D10 fields (`ol_work_id`, `cover_id`, `cover_edition_key`, `page_count_median`) plus cover in `get_feed`; I-4(b) or I-7(b) if chosen.
+9 baseline migrations, plus **migration 10** (M-1, `is_username_available`), **migration 11** (M-2, username immutable) and **migration 12** (F-1, citext username lookups), generated and verified locally; **final approval pending a real `supabase test db` run**. **Migration 13** (`20261204220013_book_covers.sql`, owner approved 4 Dec 2026): `ol_work_id`, `cover_id`, `cover_edition_key` on `books`, no access changes (T35). Later follow-ups, each needing owner approval: D19 trigger; `page_count_median` and the cover in `get_feed`; I-4(b) or I-7(b) if chosen.
 
 ## 7. External services
 
-Open Library: conditional on D10; not called by P0 code. Email: Supabase Auth (local: Inbucket).
+Open Library: **covers only, for the 32 seed books** (D10 narrowed, `docs/decisions/OPEN-DECISIONS.md` §6a). `books.cover_id` is stored; `src/components/books/cover.ts` builds the URL when the page renders and `BookCover` shows it through Next.js image handling (`next.config.ts`: only `https://covers.openlibrary.org/b/id/**`, 30-day cache), so the app server fetches and resizes covers and readers' browsers never contact Open Library. A missing or failing cover falls back to `PlaceholderCover`. No Open Library search or catalog import; those stay conditional on the full D10 test. Email: Supabase Auth (local: Inbucket).

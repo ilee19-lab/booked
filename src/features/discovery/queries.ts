@@ -7,6 +7,7 @@ export type RecommendationCard = {
   bookId: string;
   title: string;
   authors: string[];
+  coverId: number | null;
   tagNames: string[];
   ratingCount: number | null;
   ratingAverage: number | null;
@@ -23,7 +24,7 @@ export async function getRecommendations(): Promise<RecommendationCard[]> {
 
   const { data: recs, error } = await supabase
     .from("recommendations")
-    .select("book_id, score, matched_tag_ids, books(title, authors)")
+    .select("book_id, score, matched_tag_ids, books(title, authors, cover_id)")
     .eq("user_id", user.id)
     .order("score", { ascending: false })
     .order("book_id")
@@ -53,6 +54,7 @@ export async function getRecommendations(): Promise<RecommendationCard[]> {
         bookId: r.book_id,
         title: r.books.title,
         authors: r.books.authors,
+        coverId: r.books.cover_id,
         tagNames: r.matched_tag_ids
           .map((id) => tagName.get(id))
           .filter((n): n is string => !!n),
@@ -68,6 +70,7 @@ export type CatalogCard = {
   bookId: string;
   title: string;
   authors: string[];
+  coverId: number | null;
   ratingCount: number | null;
   ratingAverage: number | null;
 };
@@ -82,7 +85,12 @@ export type CatalogPage = {
 
 export const BROWSE_PAGE_SIZE = 24;
 
-type BookRow = { id: string; title: string; authors: string[] };
+type BookRow = {
+  id: string;
+  title: string;
+  authors: string[];
+  cover_id: number | null;
+};
 type Supabase = Awaited<ReturnType<typeof getCurrentUser>>["supabase"];
 
 /**
@@ -99,14 +107,14 @@ async function keysetSlice(
   const asc = direction === "after";
   const sameTitle = supabase
     .from("books")
-    .select("id, title, authors")
+    .select("id, title, authors, cover_id")
     .eq("title", title)
     [asc ? "gt" : "lt"]("id", id)
     .order("id", { ascending: asc })
     .limit(limit);
   const pastTitle = supabase
     .from("books")
-    .select("id, title, authors")
+    .select("id, title, authors, cover_id")
     [asc ? "gt" : "lt"]("title", title)
     .order("title", { ascending: asc })
     .order("id", { ascending: asc })
@@ -120,7 +128,7 @@ async function keysetSlice(
 async function firstPage(supabase: Supabase, limit: number) {
   const { data, error } = await supabase
     .from("books")
-    .select("id, title, authors")
+    .select("id, title, authors, cover_id")
     .order("title")
     .order("id")
     .limit(limit);
@@ -173,6 +181,7 @@ export async function getCatalogPage(req: BrowseRequest): Promise<CatalogPage> {
       bookId: r.id,
       title: r.title,
       authors: r.authors,
+      coverId: r.cover_id,
       ratingCount: stats.get(r.id)?.rating_count ?? null,
       ratingAverage: stats.get(r.id)?.rating_average ?? null,
     })),

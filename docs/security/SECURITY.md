@@ -33,6 +33,7 @@ Public profile: everything visible. Private profile: card only for non-followers
 | Brute force | Supabase auth rate limits on | Config review |
 | Spam on social writes (P1) | App-level limits (ruling F); **known bypass via direct Data API accepted** | P1 tests |
 | Username probing by guests | `is_username_available` reveals only taken/free (inherent to any availability check); no ids or records; format-invalid input returns false. **Residual risk accepted with I-1 until P1 rate limiting** (ruling F, I-4) | T32 |
+| Book covers (D10 narrowed, migration 13): the app server fetching an attacker-chosen address through the image endpoint | `next.config.ts` `remotePatterns` allows only `https://covers.openlibrary.org/b/id/**`; any other address is refused (400). Cover URLs are built from the stored integer `cover_id` only; readers cannot write `books` (T35.17–T35.23). Open Library's redirect to archive.org is followed by the server (at most 3 hops). Readers' browsers never contact Open Library, so it never sees reader IP addresses. Covers are decorative (empty alt text). | T35; U `book-cover`; PW F2 (no browser request to Open Library or archive.org) |
 | Changing one's own username directly through the Data API | Possible under migration 8's grant (verified locally); **closed by migration 11**; app action also allowlists fields | T33 |
 
 ## 4. Configuration checklist (per environment)

@@ -29,7 +29,7 @@ Booked. is a social book discovery web application designed to help readers disc
 | Accounts             | Sign up with a live username availability check and a 13+ age confirmation; email verification; log in and log out with one generic error message                                                | G1, G2, G3 |
 | Onboarding           | Profile setup (display name, bio); public or private profile; reading quiz (10 questions in 3 groups, at least one genre, up to 3 genres)                                                        | O1, O2, O3 |
 | Recommendations      | Up to 10 personalized picks, each explained with "Because you like …"; never padded with unrelated books; **Refresh**                                                                            | D1         |
-| Discovery            | Catalog browse A–Z, 24 per page, Next / Previous with the position kept in the URL                                                                                                               | D1         |
+| Discovery            | Catalog browse A–Z with book covers, 24 per page, Next / Previous with the position kept in the URL                                                                                              | D1         |
 | Book page            | Title, author, first published year, rating summary (hidden until 3 ratings), description, reviews visible under privacy rules; **Save to Want to Read** that never overwrites an existing shelf | D2         |
 | Reviews              | Keyboard-accessible 1–5 star rating, optional text up to 5,000 characters, one review per book                                                                                                   | H2         |
 | Home feed            | Reviews and reading updates from readers the viewer is allowed to see, 20 per page with **Load more**                                                                                            | H1         |
@@ -46,7 +46,7 @@ These remain part of the approved requirements, and their specifications and dec
 - Other readers' profiles, following and follow requests, reader matching (PROF-2, social and matching specs)
 - Editing your profile, settings, avatar upload (PROF-3, SET-1)
 - Likes and comments in the feed
-- Real book covers and catalog import through Open Library (conditional on decision D10; placeholder covers are used until then)
+- Catalog import, page counts and search through Open Library, and covers on feed cards (conditional on the full D10 test). Real covers are shown for the 32 seed books (D10 narrowed by the owner, see [`OPEN-DECISIONS.md`](docs/decisions/OPEN-DECISIONS.md) §6a); other books use the placeholder cover
 - Operations checks and a hosted deployment (OPS-1; Vercel is the approved host but was not set up)
 - Messaging is P2 and outside the MVP
 
@@ -122,7 +122,7 @@ Decision IDs refer to the SDD decision register (D-numbers) and [`OPEN-DECISIONS
 | Want to Read is insert-only and never overwrites Currently Reading or Read (I-2)                              | Saving a book can never erase reading progress                                                    |
 | Book ratings hidden until a book has 3 ratings (D4a); rating-only reviews count but stay out of the feed      | Avoids misleading averages and empty feed cards                                                   |
 | Keyset paging (browse 24 per page, feed 20 per page)                                                          | Stable pages without duplicates as new posts arrive                                               |
-| Placeholder covers until the Open Library provider test passes (D10)                                          | Avoids depending on an unverified external service                                                |
+| Real covers only for the 32 hand-checked seed books (D10 narrowed, migration 13)                              | Served by the app server; other books keep the placeholder cover                                  |
 | Local Supabase only during development; no remote project linked                                              | Protects real data; every reset and migration is reversible on the developer's machine            |
 | Next.js 16 `src/proxy.ts` instead of `middleware.ts`                                                          | Next.js 16 renamed the file; recorded as an owner decision because the specs said `middleware.ts` |
 

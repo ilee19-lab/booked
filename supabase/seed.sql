@@ -102,7 +102,7 @@ begin
   end loop;
 
   ----------------------------------------------------------------------------------------------
-  -- Fixture books (test data; curated tags). Placeholder covers only (D10).
+  -- Fixture books (test data; curated tags). Covers are set below (migration 13).
   ----------------------------------------------------------------------------------------------
   for rec in
     select * from (values
@@ -149,3 +149,48 @@ begin
   end loop;
 end;
 $$;
+
+-- ----------------------------------------------------------------------------------------------
+-- Book covers (migration 13; D10 narrowed to these 32 seed books, owner decision 2026-12-04).
+-- Open Library work key, cover ID and cover edition for each fixture book, found by title and first
+-- author and checked one by one (Frankenstein corrected by hand to the 1818 work; Outlander and All
+-- the Light We Cannot See have work-level covers, so no edition). Evidence and the owner's verification:
+-- docs/testing/D10-SEED-COVER-CHECK.md. Future catalog imports stay conditional on the full D10 test.
+-- ----------------------------------------------------------------------------------------------
+update public.books b
+set ol_work_id = v.ol_work_id, cover_id = v.cover_id, cover_edition_key = v.cover_edition_key
+from (values
+  ('The Hobbit'                   , '/works/OL27482W'   , 14627509, 'OL51711263M'),
+  ('A Wizard of Earthsea'         , '/works/OL59798W'   , 13617691, 'OL9137999M'),
+  ('The Name of the Wind'         , '/works/OL8479867W' , 11480483, 'OL7993641M'),
+  ('Dune'                         , '/works/OL893414W'  , 11481354, 'OL32848840M'),
+  ('The Martian'                  , '/works/OL17091839W', 11447888, 'OL32815550M'),
+  ('The Left Hand of Darkness'    , '/works/OL59800W'   , 10618463, 'OL31935740M'),
+  ('Project Hail Mary'            , '/works/OL21745884W', 11200092, 'OL32553390M'),
+  ('The Hound of the Baskervilles', '/works/OL262454W'  ,  8063264, 'OL22882960M'),
+  ('And Then There Were None'     , '/works/OL471565W'  , 11172296, 'OL32520899M'),
+  ('The Thursday Murder Club'     , '/works/OL20878311W', 10201431, 'OL28274140M'),
+  ('Gone Girl'                    , '/works/OL16239762W',  8368314, 'OL25651771M'),
+  ('Rebecca'                      , '/works/OL36633W'   ,  8238729, 'OL20941526M'),
+  ('Pride and Prejudice'          , '/works/OL66554W'   , 14348537, 'OL47044678M'),
+  ('The Rosie Project'            , '/works/OL16813583W', 10186221, 'OL25972501M'),
+  ('Outlander'                    , '/works/OL3261155W' , 14428230, null),
+  ('All the Light We Cannot See'  , '/works/OL16821606W', 14559680, null),
+  ('The Book Thief'               , '/works/OL5819456W' , 15267110, 'OL16514196M'),
+  ('Wolf Hall'                    , '/works/OL464512W'  ,  8345848, 'OL23230303M'),
+  ('Never Let Me Go'              , '/works/OL59038W'   ,  1047334, 'OL9129121M'),
+  ('To Kill a Mockingbird'        , '/works/OL3140822W' , 14351077, 'OL26467746M'),
+  ('Frankenstein'                 , '/works/OL450063W'  , 12356249, 'OL35649409M'),
+  ('The Haunting of Hill House'   , '/works/OL3171069W' ,  4289014, 'OL3558861M'),
+  ('Mexican Gothic'               , '/works/OL20759125W', 10239163, 'OL28091195M'),
+  ('Sapiens'                      , '/works/OL17075811W',  8634250, 'OL26234146M'),
+  ('Educated'                     , '/works/OL18139176W',  8314077, 'OL26620627M'),
+  ('Born a Crime'                 , '/works/OL17824318W',  8294078, 'OL26412866M'),
+  ('The Hate U Give'              , '/works/OL17714701W', 11521588, 'OL26246256M'),
+  ('Six of Crows'                 , '/works/OL17332479W', 12667417, 'OL25908319M'),
+  ('The House in the Cerulean Sea', '/works/OL20656224W',  9312772, 'OL27930457M'),
+  ('Little Women'                 , '/works/OL29983W'   ,  8775559, 'OL27300715M'),
+  ('The Hunger Games'             , '/works/OL5735363W' , 12646537, 'OL37079404M'),
+  ('Anxious People'               , '/works/OL20793817W', 10087939, 'OL28146704M')
+) as v(title, ol_work_id, cover_id, cover_edition_key)
+where b.title = v.title and b.ol_work_id is null;

@@ -17,6 +17,7 @@ export type BookDetail = {
   id: string;
   title: string;
   authors: string[];
+  coverId: number | null;
   firstPublishedYear: number | null;
   description: string | null;
   ratingCount: number | null;
@@ -48,7 +49,7 @@ export const getBookDetail = cache(async function getBookDetail(
   const [bookRes, shelfRes, reviewsRes, stats] = await Promise.all([
     supabase
       .from("books")
-      .select("id, title, authors, first_published_year, description")
+      .select("id, title, authors, cover_id, first_published_year, description")
       .eq("id", id)
       .maybeSingle(),
     supabase
@@ -79,6 +80,7 @@ export const getBookDetail = cache(async function getBookDetail(
     id: book.id,
     title: book.title,
     authors: book.authors,
+    coverId: book.cover_id,
     firstPublishedYear: book.first_published_year,
     description: book.description,
     ratingCount: s?.rating_count ?? null,

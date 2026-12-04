@@ -59,14 +59,14 @@ isOneToOne: false
                   ]
                 },"books": {
                   Row: {
-                    "authors": (string)[],"created_at": string,"description": string | null,"first_published_year": number | null,"id": string,"search_vector": unknown,"source_fetched_at": string | null,"title": string,"updated_at": string
+                    "authors": (string)[],"cover_edition_key": string | null,"cover_id": number | null,"created_at": string,"description": string | null,"first_published_year": number | null,"id": string,"ol_work_id": string | null,"search_vector": unknown,"source_fetched_at": string | null,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "authors"?: (string)[],"created_at"?: string,"description"?: string | null,"first_published_year"?: number | null,"id"?: string,"search_vector"?: unknown,"source_fetched_at"?: string | null,"title": string,"updated_at"?: string
+                    "authors"?: (string)[],"cover_edition_key"?: string | null,"cover_id"?: number | null,"created_at"?: string,"description"?: string | null,"first_published_year"?: number | null,"id"?: string,"ol_work_id"?: string | null,"search_vector"?: unknown,"source_fetched_at"?: string | null,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "authors"?: (string)[],"created_at"?: string,"description"?: string | null,"first_published_year"?: number | null,"id"?: string,"search_vector"?: unknown,"source_fetched_at"?: string | null,"title"?: string,"updated_at"?: string
+                    "authors"?: (string)[],"cover_edition_key"?: string | null,"cover_id"?: number | null,"created_at"?: string,"description"?: string | null,"first_published_year"?: number | null,"id"?: string,"ol_work_id"?: string | null,"search_vector"?: unknown,"source_fetched_at"?: string | null,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
