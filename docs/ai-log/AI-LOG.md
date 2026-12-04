@@ -124,3 +124,11 @@ One entry per significant AI interaction (a plan, a generated file, a review). K
 - Accepted / changed / rejected: the star radios are visually hidden, so the e2e clicks the visible star like a user does (Playwright cannot click the hidden input). A manual review on Dune broke an e2e assumption that the book had no other reviews; the check now looks only at the test reader's own review. With four header items the header overflowed at 320 px; the links now wrap to a second row. The Post action and book picker were left out to fit the time (reviews are written from D2).
 - Checks run: see the POST-2 and FEED-1 rows in RTM §6 and the report.
 - Status: pending owner review; commit proposed, not made.
+
+### 2026-12-04 · Final testing (Sunday plan) · Full re-run and AI process summary
+- Tool / model: Claude Code (Opus 5.5), owner's Windows machine; local Supabase only.
+- Goal: Sunday plan (owner): final testing, fix remaining issues, document the AI development process. On `main` at `b2f4e66`; no code changes.
+- Output: `docs/ai-log/AI-PROCESS-SUMMARY.md` (new: process, owner decisions, bugs caught, limitations, final evidence, deferred scope); RTM §6 "Final test run" row; one outdated RTM §7 note marked resolved (returning readers now land on `/home`).
+- Checks run: `npm run verify` green (87/87 unit and component tests, forbidden-pattern scan 66 files, build); `npm run db:test` 286 assertions, 0 failing; Playwright + axe on Chromium (20 passed, 4 skipped by design) and WebKit (20 passed, 4 skipped by design); leftover test posts after the run: 0.
+- Not done: Firefox (environment), CI (no remote), hosted Supabase (not approved); owner walkthrough remains the final acceptance step.
+- Status: pending owner review; commit proposed, not made.
