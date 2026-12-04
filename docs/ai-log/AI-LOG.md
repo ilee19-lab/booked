@@ -107,3 +107,11 @@ One entry per significant AI interaction (a plan, a generated file, a review). K
 - Checks run: see the DISC rows in RTM §6 and the task report.
 - Not done: P1 read-back (PROF-1); items in RTM §7.
 - Status: pending owner review; commit proposed, not made.
+
+### 2026-12-04 · Milestone D · PROF-1 My profile and demo readiness
+- Tool / model: Claude Code (Opus 5.5), owner's Windows machine; local Supabase only.
+- Goal: close F1/F2 ("the saved book appears on P1") and make the slice demonstrable. Branch `milestone-d-prof-1` from `main`; nothing committed. First milestone under the owner's milestone-based approvals (4 Dec 2026); password reset stays deferred until the slice is complete.
+- Output: `/profile` (P1 page, loading, error), `getMyProfilePage` (own RLS reads plus `get_profile_card` for counts), `src/features/profiles/format.ts`; Profile link in the header; `/profile` protected; tests `profile-format`, `routing`, F2 P1 read-back and empty-P1 checks in `tests/e2e/discover.spec.ts`; README demo script.
+- Accepted / changed / rejected: Edit profile and Settings omitted from P1 until P2 / S1 exist (same no-dead-ends rule as D2). Manual walkthrough at 320, 375 and 1440 px found that "Log out" wrapped onto two lines on phones once Profile joined the header; spacing tightened on small screens (no horizontal overflow at 320 px).
+- Checks run: see the PROF-1 row in RTM §6 and the milestone report.
+- Status: pending owner review; commit proposed, not made.

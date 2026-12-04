@@ -38,6 +38,13 @@ describe("redirectFor", () => {
     expect(redirectFor("/bookshelf", guest)).toBeNull();
   });
 
+  it("protects the profile page (PROF-1)", () => {
+    expect(redirectFor("/profile", guest)).toBe(LOGIN);
+    expect(redirectFor("/profile", newUser)).toBe(ONBOARDING_START);
+    expect(redirectFor("/profile", done)).toBeNull();
+    expect(redirectFor("/profiles-guide", guest)).toBeNull();
+  });
+
   it("protects book detail pages like the rest of the app (DISC-3)", () => {
     const id = "/books/00000000-0000-4000-8000-000000000001";
     expect(redirectFor(id, guest)).toBe(LOGIN);

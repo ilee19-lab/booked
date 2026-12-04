@@ -56,13 +56,32 @@ See [`docs/README.md`](docs/README.md) for the full recommended structure. Code 
 
 ## Run and demo the first vertical slice
 
-The slice is: sign up → verify email → log in → profile (O1) → privacy (O2) → reading quiz (O3) → recommendations (D1).
+The slice (UX flows F1 and F2) is: sign up → verify email → log in → profile (O1) → privacy (O2) → reading quiz (O3) → recommendations (D1) → book page (D2) → Save to Want to Read → My profile (P1).
+
+**Before the demo (about 5 minutes)**
 
 1. Start Docker Desktop, then `npm run db:start`. A new database gets the migrations and the **DRAFT** seed (`supabase/seed.sql`: tags, quiz, 32 fixture books) automatically.
 2. Make sure `.env.local` is filled in (see Setup).
-3. `npm run dev` and open http://localhost:3000.
-4. **Sign up**, choose a username (it is checked as you type), tick "I confirm I am 13 or older", and create the account.
-5. Open **Mailpit** at http://127.0.0.1:54324 (local email catcher; no real email is sent), open "Confirm your email address", and click the link. You return to Log in with a "verified" message.
-6. Log in → set up your profile → choose Public or Private → answer the quiz (the genre question is required) → **Submit**. You land on Discover with up to 10 recommendations, each with "Because you like …".
+3. `npm run build`, then `npm start` and open http://localhost:3000 (the production build is faster than `npm run dev`).
+4. Open Mailpit at http://127.0.0.1:54324 in a second tab (local email catcher; no real email is sent).
 
-Automated version of the same demo: `npx playwright test --project=chromium-desktop` (needs the local stack running). What is not built yet is listed in `docs/traceability/RTM.md` §7.
+**Demo script (about 5 minutes)**
+
+1. **Landing (G1):** what Booked. is; the example recommendations are static.
+2. **Sign up (G2):** email, password, a username (checked as you type: try one that is taken to show "Username taken"), display name, tick "I confirm I am 13 or older", **Create account** → "Check your email".
+3. **Verify:** in Mailpit open "Confirm your email address" and click the link → Log in with "Your email is verified".
+4. **Log in (G3)** → **Set up your profile (O1)**: display name is prefilled; add a bio → Continue.
+5. **Privacy (O2):** Public is preselected; point out the "Good to know" copy → Continue.
+6. **Reading quiz (O3):** try Continue with no genre to show "Choose at least one genre"; pick up to 3 genres (the rest disable) → Continue → Continue → **Submit**.
+7. **Discover (D1):** up to 10 recommendations, each with "Because you like …"; scroll to **Browse** (all books A–Z, 24 per page) and use **Next page**.
+8. **Book page (D2):** open any card: title, author, first published year, rating summary ("Fewer than 3 ratings" until a book has 3), description, reviews. **Save to Want to Read** → "Saved to Want to Read". Press the browser's Back button: Discover returns to the same page and scroll position.
+9. **My profile (P1):** select **Profile** in the header: name, @username, bio, quiz interests, and the saved book under **Want to Read**.
+10. **Log out** → back on the landing page; opening `/discover` now goes to Log in.
+
+Notes for the presenter:
+
+- A saved book stays in "Recommended for you" until you press **Refresh** (recommendations are recalculated on Refresh, by design).
+- Ratings and reviews come from other readers; a fresh database has none, so every book shows "Fewer than 3 ratings" and "No reviews yet". Writing reviews (H2), the feed (H1), other readers' profiles (P3), settings and password reset are not built yet: see `docs/traceability/RTM.md` §7.
+- Each run of the demo needs a new email and username (they must be unique).
+
+**Automated version:** `npx playwright test --project=chromium-desktop` runs the same flows, including reviews from three readers (one private) and the P1 read-back (needs the local stack running). Local Auth allows 30 sign-ups and log-ins per 5 minutes, so run one browser engine at a time.

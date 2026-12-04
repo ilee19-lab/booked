@@ -16,7 +16,7 @@
 | FR-004 | Block guests | P0 | 01 · FND-04; 02 · AUTH-04 | FND-4 | U middleware; T6; anon API check | Planned |
 | FR-005 | Create profile | P0 | 02 · AUTH-07 | AUTH-2, AUTH-3 | PW F1 | Planned |
 | FR-006 | Edit name, bio, image (P0); interests (**P1**, see §5) | P0 / P1 | 03 · PROF-01, PROF-09, PROF-10 | MIG-2, PROF-3; QUIZ-2 (P1) | PW; T33; U strict schema; M avatar metadata | Planned (M-2) |
-| FR-007 | Show interests and activity | P0 | 03 · PROF-02 | PROF-1 | PW; T1–T4 | Planned |
+| FR-007 | Show interests and activity | P0 | 03 · PROF-02 | PROF-1 (own, P1); PROF-2 (others, P3) | U `profile-format`; PW P1 interests, own review, empty states; T1–T4 | Own profile implemented locally, pending owner review; P3 (others) planned |
 | FR-008 | View accessible profiles | P0 | 03 · PROF-03 | PROF-2 | T1, T4, T34; PW P3 variants | Planned (migration 12) |
 | FR-009 | Provide quiz | P0 | 04 · QUIZ-01 | QUIZ-1 | PW O3 | Planned |
 | FR-010 | Collect genres, themes, interests | P0 | 04 · QUIZ-02 | QUIZ-1 | pgTAP tags | Planned (content external) |
@@ -30,7 +30,7 @@
 | FR-018 | Details from results | P0 | 05 · DISC-05 | DISC-1, DISC-2, DISC-3 | PW F2 (card → D2) | Implemented locally, pending owner review |
 | FR-019 | Search | P1 | 05 · DISC-12 | DISC-6 | PW | Planned |
 | FR-020 | Organize books | P1 | 09 · SET-06 | SET-3 | PW | Planned |
-| FR-020a | Save to Want to Read; never overwrite an existing status (I-2) | P0 | 05 · DISC-11; 03 · PROF-06 | DISC-5, PROF-1 | C `save-button`; PW F2 save + D2 reload; PW no-overwrite (conflict keeps Currently Reading); **P1 read-back added with PROF-1** | Partly implemented (DISC-5 side), pending owner review; P1 read-back outstanding |
+| FR-020a | Save to Want to Read; never overwrite an existing status (I-2) | P0 | 05 · DISC-11; 03 · PROF-06 | DISC-5, PROF-1 | C `save-button`; PW F2 save + D2 reload + **P1 read-back**; PW no-overwrite (conflict keeps Currently Reading) | Implemented locally, pending owner review |
 | FR-021 | Status categories | P1 | 09 · SET-06 | SET-3 | pgTAP enum (R6) | Planned |
 | FR-022 | Saved books on profile | P1 | 09 · SET-06 | SET-3 | PW | Planned |
 | FR-023 | Submit rating | P0 | 06 · POST-01 | POST-2 | pgTAP CHECK; PW F3 | Planned |
@@ -84,7 +84,7 @@
 | US-005 Book details | P0 | 05 | F2 | Planned |
 | US-006 Rate and review | P0 | 06 | F3 | Planned |
 | US-007 Community feed | P0 | 07 | — | Planned |
-| US-008a Save to Want to Read | P0 | 05, 03 | F2 | Planned |
+| US-008a Save to Want to Read | P0 | 05, 03 | F2 (incl. P1 read-back) | Implemented locally, pending owner review |
 | US-008b Organize by status | P1 | 09 | — | Planned |
 | US-009 Like and comment | P1 | 07 | F6 | Planned |
 | US-010 Follow readers | P1 | 08 | F5 | Planned |
@@ -130,6 +130,7 @@ Foundation tasks implement no FR directly; they enable the rows above. Statuses 
 | DISC-3 · D2 book detail: header (placeholder cover, title, authors, first published year, rating summary), description; not found, loading, error states; Discover nav marked current only on D1 | FR-015, FR-018, FR-025, UX D2 | PW F2 D2 content; PW not-found (unknown and malformed ids); PW guest → log in; AX D2 and not-found | Implemented and verified locally (4 Dec 2026); **pending owner review**; same branch. Write review / Post update omitted until POST-2/3 (owner decision 1, no dead ends). No page count (D10). |
 | DISC-4 · D2 reviews: newest first, read under RLS, rating as text, rating-only rows listed | FR-025, D4, D4a | U `discovery-format` (rating text, UTC date); PW F2 (private reviewer's review absent with no placeholder, their rating counted); pgTAP T17–T24 | Implemented and verified locally (4 Dec 2026); **pending owner review**; same branch. Rating-only rows listed per the suggested default of [Open · Visual review #8]. Reader names are not links until P3 exists (PROF-2). Up to 50 reviews shown. |
 | DISC-5 · D2 Save to Want to Read (insert only, I-2) | FR-020a, I-2 | U `shelfState`; C `save-button` (save, conflict shows stored status, error keeps button, no Save for existing rows); PW F2 save → confirmation → reload still saved; PW conflict keeps Currently Reading | Implemented and verified locally (4 Dec 2026); **pending owner review**; same branch. P1 read-back test outstanding until PROF-1 (owner decision 4). Status wording is the UX example text ([Open · Wireframing]). |
+| PROF-1 · P1 My profile: header (initials placeholder avatar, display name, @username, bio, follower and following counts), quiz interests (read-only, I-8), Want to Read, Reviews (rating-only listed), Reading updates; loading and error states; Profile link in the header | FR-007 (own), FR-020a / D18 (read-back), US-008a, REQ-PROF-02, REQ-PROF-06 | U `profile-format` (counts, initials, update labels); U `routing` (`/profile` protected); PW F2 P1 read-back (saved book, own rating-only review, interests, Profile marked current); PW empty P1 (three empty states); AX P1 (filled and empty); manual walkthrough at 320, 375 and 1440 px | Implemented and verified locally (4 Dec 2026, Milestone D); **pending owner review**; uncommitted on branch `milestone-d-prof-1`. Edit profile (P2) and Settings (S1) are not shown until they exist (no dead ends); counts are text (lists are P1); avatar is an initials placeholder until the avatar task. Reading updates show the empty state until POST-3. |
 
 ## 7. Outstanding and deferred (after the first vertical slice)
 
@@ -146,11 +147,11 @@ Approved deferrals, kept here so nothing is lost:
 - **FND-6** seed users A–E.
 - **FND-5** full responsive navigation by breakpoint.
 - **DISC-2–DISC-5** done locally (see §6), pending owner review. What remains of them:
-  - **FR-020a P1 read-back** (spec 05 §11 "the book is listed on P1"): added to the F2 test with PROF-1.
   - **Write review / Post update** on D2: added with POST-2 / POST-3.
-  - Reader names on D2 review cards link to P3 / P1 with PROF-1 / PROF-2.
+  - Reader names on D2 review cards link to P3 / P1 with PROF-2.
   - Completed users still land on `/discover` (H1 not built).
-- **PROF-1–3, POST-1–3, FEED-1, SET-1, OPS-1** (rest of P0).
+- **PROF-1** done locally (Milestone D), pending owner review. Remaining: Edit profile and Settings actions on P1 (with PROF-3 / SET-1), follower lists (P1 scope), real avatar (avatar task).
+- **PROF-2–3, POST-1–3, FEED-1, SET-1, OPS-1** (rest of P0).
 - Open items used with provisional defaults, not finalized: UX #6 (one group per view on all sizes), UX #10 (D1 empty-state copy), draft quiz and tag content, Visual review #8 (rating-only reviews listed on D2), D2 shelf-status wording, UX #13 (up to 3 explanation tags), D1 grid columns.
 - Known issues: if the reader fully reloads D2 and then presses Back, the browser returns to D1 at the top, not the saved scroll position (the page itself is right); normal D1 → D2 → Back keeps the position. No (title, id) index on `books` for browse paging: fine for the fixture catalog, worth reviewing with the catalog import (would need an approved migration). Firefox does not start on this Windows build (environment); forms submitted before the page's JavaScript loads reload the page without saving (now `method="post"`, so nothing appears in the URL).
 

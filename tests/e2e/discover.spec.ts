@@ -10,7 +10,7 @@ import {
 
 // F2 Discover and save (DISC-2–5): D1 browse → D2 (rating summary, reviews) → Save → confirmation →
 // back to D1 at the same page and scroll position, with axe on D1 and D2.
-// P1 read-back is added with PROF-1 (P1 is not built yet); here the save is proven by a reload of D2.
+// The save is proven by a reload of D2 and by the P1 read-back (PROF-1).
 //
 // Review data is created through the normal API: each reader signs in and posts their own review
 // under RLS. Local Auth allows 30 sign-ups/sign-ins per 5 minutes per IP, so this test uses 7 and runs
@@ -170,6 +170,33 @@ test.describe("F2 discover and save", () => {
         page.getByRole("button", { name: "Save to Want to Read" }),
       ).toHaveCount(0);
 
+      // P1 read-back (FR-020a, D18): the saved book is on My profile, with the reader's own review.
+      await page.getByRole("link", { name: "Profile" }).click();
+      await expect(page).toHaveURL(/\/profile$/);
+      await expect(page.getByRole("link", { name: "Profile" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        "Reader f2v",
+      );
+      await expect(page.getByText(`@${viewer.username}`)).toBeVisible();
+      await expect(
+        page.getByRole("region", { name: "Want to Read" }).getByRole("link", {
+          name: new RegExp(`^${title}`),
+        }),
+      ).toBeVisible();
+      const ownReviews = page
+        .getByRole("region", { name: "Reviews" })
+        .getByRole("listitem");
+      await expect(ownReviews).toHaveCount(1);
+      await expect(ownReviews).toContainText(title);
+      await expect(ownReviews).toContainText("Rated 4 out of 5");
+      await expect(
+        page.getByRole("region", { name: "Interests" }).getByRole("listitem"),
+      ).not.toHaveCount(0);
+      await expectNoAxeViolations(page);
+
       // I-2: a save that hits an existing row shows the stored status and changes nothing.
       await gotoReady(page, `/books/${otherId}`);
       const save = page.getByRole("button", { name: "Save to Want to Read" });
@@ -209,7 +236,7 @@ test.describe("F2 discover and save", () => {
     }
   });
 
-  test("unknown or malformed book ids show Book not found", async ({
+  test("empty My profile, and unknown or malformed book ids show Book not found", async ({
     page,
   }, testInfo) => {
     // Needs a signed-in, onboarded reader; desktop projects only to stay within the Auth rate limit.
@@ -224,6 +251,14 @@ test.describe("F2 discover and save", () => {
     await page.getByLabel("Password").fill(PASSWORD);
     await page.getByRole("button", { name: "Log in" }).click();
     await expect(page).toHaveURL(/\/discover$/);
+
+    // P1 for a reader with nothing saved: empty states with a next step.
+    await page.getByRole("link", { name: "Profile" }).click();
+    await expect(page).toHaveURL(/\/profile$/);
+    await expect(page.getByText("Nothing saved yet")).toBeVisible();
+    await expect(page.getByText("No reviews yet")).toBeVisible();
+    await expect(page.getByText("No reading updates yet")).toBeVisible();
+    await expectNoAxeViolations(page);
 
     for (const path of [
       "/books/00000000-0000-4000-8000-000000000000",
