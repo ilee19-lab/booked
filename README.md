@@ -39,14 +39,14 @@ Environment variables go in `.env.local`, which Git ignores. Never commit real k
 
 Everything runs on your machine in Docker. **Never** run `supabase link`, `supabase db push`, or any command with `--remote`: no hosted project is used during development.
 
-| Command             | What it does                                                                                                      |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `npm run db:start`  | Start the local stack (first run downloads about 5.5 GB of images and applies all migrations)                     |
-| `npm run db:status` | Show local URLs (API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323`, Mailpit `http://127.0.0.1:54324`) |
-| `npm run db:stop`   | Stop the stack (data is kept)                                                                                     |
-| `npm run db:reset`  | **Erase the local database** and rebuild it from `supabase/migrations`, then load `supabase/seed.sql`             |
-| `npm run db:test`   | Run the pgTAP tests in `supabase/tests` (each file rolls back; no data is left behind)                            |
-| `npm run db:types`  | Regenerate `src/lib/database.types.ts` from the local database (run after any approved migration)                 |
+| Command             | What it does                                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `npm run db:start`  | Start the local stack (first run downloads about 5.5 GB of images and applies all migrations)                       |
+| `npm run db:status` | Show local URLs (API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323`, Mailpit `http://127.0.0.1:54324`)   |
+| `npm run db:stop`   | Stop the stack (data is kept)                                                                                       |
+| `npm run db:reset`  | **Erase the local database** and rebuild it from `supabase/migrations`, then load `supabase/seed.sql`               |
+| `npm run db:test`   | Run the pgTAP security suite in `supabase/tests`: T1–T30 and T32–T34 (each file rolls back; no data is left behind) |
+| `npm run db:types`  | Regenerate `src/lib/database.types.ts` from the local database (run after any approved migration)                   |
 
 Configuration is in `supabase/config.jsonc` (Supabase CLI 3.x; older docs call it `config.toml`). Realtime, Edge Functions and analytics are turned off because the MVP does not use them (SDD §4).
 

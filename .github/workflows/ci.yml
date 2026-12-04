@@ -1,6 +1,6 @@
 # Continuous integration (spec 01 §11; TEST-PLAN §1).
 # Local file only until the owner approves a GitHub remote.
-# The pgTAP security suite is added in FND-3. The full 9-project browser matrix
+# The pgTAP security suite runs in the "database" job (FND-3). The full 9-project browser matrix
 # (3 engines x 3 widths) is planned as a nightly run (TEST-PLAN §1); pull requests run Chromium only.
 name: CI
 
@@ -29,6 +29,19 @@ jobs:
       - run: npm test
       - run: npm run check:forbidden
       - run: npm run build
+
+  database:
+    # FND-3: pgTAP security suite T1–T30 (T30 deferred, reported as a skip) plus T32–T34, on a throwaway local
+    # Supabase database inside the runner. No hosted project, no `supabase link`, no secrets.
+    name: Database security tests (pgTAP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      - run: supabase db start
+      - run: supabase test db
 
   e2e:
     name: Playwright + axe smoke (Chromium)

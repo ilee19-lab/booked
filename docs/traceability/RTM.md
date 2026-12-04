@@ -125,12 +125,18 @@ Foundation tasks implement no FR directly; they enable the rows above. Statuses 
 | AUTH-4 · O2 privacy choice | FR-005 (privacy choice), D1 | PW Public preselected, required copy visible, Private saved; AX O2 | Implemented and verified locally (4 Dec 2026); **pending owner review**; uncommitted on branch `fnd-4-supabase-clients`. |
 | QUIZ-1 · O3 quiz, client limits, one `submit_quiz` call, → D1 | FR-009–FR-012; REQ-QUIZ-01–06, US-003 | U `quiz-logic` (grouping, max cap, single choice, genre required, 22023 mapping); PW genre-missing, max-3 disables, Back keeps answers, submit → D1; AX O3 | Implemented and verified locally (4 Dec 2026); **pending owner review**; uncommitted on branch `fnd-4-supabase-clients`. Layout uses one group per view on every size (UX #6 is open; mobile one-question view not built). |
 | DISC-1 · D1 recommendations (≤ 10, never padded), explanations, Refresh | FR-016, FR-017, I-14, D9 (FR-018 needs D2, deferred) | U `discovery-format` ("Because you like …", rating threshold); PW D1 shows 1–10 cards with explanations, Refresh; AX D1 | Implemented and verified locally (4 Dec 2026); **pending owner review**; uncommitted on branch `fnd-4-supabase-clients`. Cards are not links (D2 deferred); empty-state copy provisional (UX #10 open). |
+| FND-3 · pgTAP security suite T1–T30 in `supabase/tests/001–030`, shared transactional fixtures (users A–E), CI `database` job | NFR-007; SDD §6.5, §9.4, §5.5, §12.8, §17.2; REQ-FND (pgTAP in CI) | 188 new assertions (185 pass, 3 skipped as deferred) + T32–T34 98 = **286, 0 failing**, twice in a row, local Postgres 17.12; 5 planted regressions each caught; per-T status in §8 | Implemented and verified locally (4 Dec 2026); **pending owner review**; uncommitted on branch `fnd-3-pgtap-suite`. CI job not executed (no GitHub remote). |
 
 ## 7. Outstanding and deferred (after the first vertical slice)
 
 Approved deferrals, kept here so nothing is lost:
 
-- **FND-3** port pgTAP T1–T30: after the slice, before merging to `main`.
+- **FND-3** done locally (see §8), pending owner review. What remains of it:
+  - **T30** merge rehearsal: OUTSTANDING until the catalog-import task (merge procedure not built or approved; depends on D10).
+  - **T20** real upload validation (over 2 MB, PDF) through the Storage API: tracked for the avatar-upload task.
+  - **T3, T16** black-box Data API checks (anon key, user session over HTTP): deferred to OPS-1.
+  - **T29** and the whole suite on the hosted Supabase project (SDD §17.2): outstanding until the owner approves a remote environment.
+  - CI `database` job written but never run (no GitHub remote).
 - **AUTH-1** password reset (G3 reset flow).
 - **AUTH-3** avatar upload (decision 5b).
 - **FND-6** seed users A–E.
@@ -139,3 +145,42 @@ Approved deferrals, kept here so nothing is lost:
 - **PROF-1–3, POST-1–3, FEED-1, SET-1, OPS-1** (rest of P0).
 - Open items used with provisional defaults, not finalized: UX #6 (one group per view on all sizes), UX #10 (D1 empty-state copy), draft quiz and tag content.
 - Known issues: Firefox does not start on this Windows build (environment); forms submitted before the page's JavaScript loads reload the page without saving (now `method="post"`, so nothing appears in the URL).
+
+## 8. Security test suite T1–T30 (FND-3)
+
+Files are `supabase/tests/0NN_*.test.sql` (NN = T-number), run with `npm run db:test` (`supabase test db`) on the **local** stack only. Every file builds users A–E inside its own transaction from `supabase/tests/_fixtures/` and rolls back. Status: **Passed** = every assertion passes locally; **Partial** = the database part passes and a named part is deferred; **Deferred** = not written, with the gate given. None is blocked. Local Postgres 17.12, 4 Dec 2026.
+
+| Test | SDD source | File | Assertions | Status | Notes |
+|---|---|---|---|---|---|
+| T1 | §9.4 | 001_function_search_path | 3 | Passed | All DEFINER functions (and all INVOKER ones) pin `search_path=''` |
+| T2 | §9.4 | 002_function_execute_grants | 7 | Passed | Approved I-1 exception: `is_username_available` is anon-executable (also T32.10) |
+| T3 | §9.4 | 003_private_helpers_not_callable | 8 | Partial | Database permissions pass; HTTP Data API call deferred to OPS-1 |
+| T4 | §9.4 | 004_profile_card_columns | 6 | Passed | |
+| T5 | §9.4 | 005_search_path_pinned | 4 | Passed | |
+| T6 | §9.4 (D4, D4a) | 006_rating_threshold | 5 | Passed | |
+| T7 | §9.4 | 007_submit_quiz_isolation | 6 | Passed | |
+| T8 | §9.4, §9.3 | 008_submit_quiz_validation | 8 | Passed | |
+| T9 | §9.4 | 009_server_only_writes | 7 | Passed | |
+| T10 | §9.4, §9.2 | 010_quiz_retake_worked_example | 3 | Passed | Worked example matched row by row |
+| T11 | §9.4 | 011_refresh_recommendations_isolation | 4 | Passed | |
+| T12 | §9.4 | 012_suggest_readers | 5 | Passed | Private exclusion is the proposed D6 behavior in migration 7 |
+| T13 | §9.4 | 013_follow_status | 7 | Passed | Naming `status` on insert is refused by column privilege; the follower's update matches no row (RLS), so it stays pending |
+| T14 | §9.4 (D15) | 014_signup_metadata | 7 | Passed | |
+| T15 | §9.4 | 015_feed_visibility | 6 | Passed | |
+| T16 | §9.4 | 016_anon_denied | 5 | Partial | Database permissions pass; black-box anon-key API checks deferred to OPS-1 |
+| T17 | §5.5 (D2) | 017_rating_only_review | 5 | Passed | |
+| T18 | §5.5 (D3, D3a) | 018_shelf_sync | 6 | Passed | |
+| T19 | §5.5 (D5, D12c) | 019_post_likes_privacy | 5 | Passed | |
+| T20 | §5.5 (D11, §6.4) | 020_storage_and_shelf_writes | 11 (2 skipped) | Partial | Storage folder policy, bucket limits and shelf writes pass; real oversize and PDF uploads (Storage API) tracked for the avatar-upload task |
+| T21 | §5.5 | 021_private_review_visibility | 4 | Passed | |
+| T22 | §5.5 (D12, D12b) | 022_blocked_profile_cards | 8 | Passed | |
+| T23 | §5.5 (D12b) | 023_blocked_list_grants_nothing | 13 | Passed | |
+| T24 | §5.5 (D5, D12c) | 024_like_identities_hidden | 5 | Passed | |
+| T25 | §12.8 (R2) | 025_get_comments | 8 | Passed | |
+| T26 | §12.8 (R2, R2b) | 026_get_follow_list | 12 | Passed | |
+| T27 | §12.8 (R5) | 027_profile_system_columns | 7 | Passed | |
+| T28 | §12.8 (R4, R6, R7) | 028_constraints | 6 | Passed | |
+| T29 | §12.8 (R3) | 029_book_search | 6 | Partial | **Verified locally only**; hosted re-run (§17.2) outstanding until a remote environment is approved |
+| T30 | §12.8, §12.7 (R9) | 030_merge_rehearsal_deferred | 1 (skipped) | Deferred | Outstanding until the catalog-import task; no merge procedure created |
+
+**Overlap with T32–T34 (98 assertions, unchanged):** T2 ↔ T32.10 (anon executes only the availability check); T1 ↔ T32.06, T34.05–06 (three functions); T4 ↔ T34.07 (card columns); T14 ↔ T33.02–03 (format, uniqueness); T16 ↔ T32.15–16; T26 ↔ T34 follow-list privacy; T27 ↔ T33.10 (four updatable columns). Each T-number is still tested in full in its own file.

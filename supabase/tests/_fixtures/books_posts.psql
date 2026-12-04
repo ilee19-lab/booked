@@ -1,0 +1,12 @@
+-- Books and posts for feed and visibility tests. Requires users_a_e.psql.
+insert into public.books (id, title, authors) values
+  ('00000000-0000-4000-8000-0000000000b1', 'Fixture Book One', '{Author One}'),
+  ('00000000-0000-4000-8000-0000000000b2', 'Fixture Book Two', '{Author Two}');
+create function pg_temp.book(p_n int) returns uuid language sql immutable as $f$
+  select ('00000000-0000-4000-8000-0000000000b' || p_n)::uuid $f$;
+-- One review with text per user on book 1 (fixed ids: 00000000-0000-4000-8000-00000000p0<letter><letter>).
+create function pg_temp.post(p_letter text) returns uuid language sql immutable as $f$
+  select ('00000000-0000-4000-8000-00000000f0' || lower(p_letter) || lower(p_letter))::uuid $f$;
+insert into public.posts (id, author_id, book_id, post_type, rating, body)
+select pg_temp.post(l), pg_temp.uid(l), pg_temp.book(1), 'review', 4, 'Review by ' || upper(l)
+from unnest(array['a', 'b', 'c', 'd', 'e']) l;

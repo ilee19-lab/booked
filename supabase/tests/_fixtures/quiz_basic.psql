@@ -1,0 +1,35 @@
+-- Small quiz used by T7, T8 and T11 (the DRAFT seed quiz is deactivated by users_a_e.psql).
+--   q1 genres: multi, required (min 1, max 3), options g1 -> tag G1, g2 -> tag G2
+--   q2 pace:   single, optional, options s1, s2 -> tag S1
+--   q3 old:    inactive, option i1
+insert into public.tags (tag_type, name, slug) values
+  ('genre', 'Quiz G1', 'qz-g1'), ('genre', 'Quiz G2', 'qz-g2'), ('reading_style', 'Quiz S1', 'qz-s1');
+insert into public.quiz_questions (prompt, category, answer_type, min_selections, max_selections, group_no, position) values
+  ('QZ genres', 'direct', 'multi_choice', 1, 3, 1, 1),
+  ('QZ pace',   'direct', 'single_choice', 0, 1, 1, 2);
+insert into public.quiz_questions (prompt, category, answer_type, min_selections, max_selections, group_no, position, is_active) values
+  ('QZ old', 'fun', 'single_choice', 0, 1, 2, 1, false);
+insert into public.quiz_options (question_id, label, position)
+select q.id, o.label, o.pos
+from public.quiz_questions q
+join (values ('QZ genres', 'g1', 1), ('QZ genres', 'g2', 2), ('QZ pace', 's1', 1), ('QZ pace', 's2', 2), ('QZ old', 'i1', 1))
+  as o(prompt, label, pos) on o.prompt = q.prompt;
+insert into public.quiz_option_tags (option_id, tag_id)
+select o.id, t.id from public.quiz_options o
+join public.quiz_questions q on q.id = o.question_id
+join public.tags t on t.slug = case o.label when 'g1' then 'qz-g1' when 'g2' then 'qz-g2' when 's1' then 'qz-s1' when 's2' then 'qz-s1' end
+where q.prompt in ('QZ genres', 'QZ pace');
+
+create function pg_temp.opt(p_label text) returns integer language sql stable as $f$
+  select o.id from public.quiz_options o join public.quiz_questions q on q.id = o.question_id
+  where q.prompt like 'QZ %' and o.label = p_label
+$f$;
+
+-- Two books tagged G1 and G2 so recommendations have something to match.
+insert into public.books (id, title, authors) values
+  ('00000000-0000-4000-8000-0000000007b1', 'Quiz Book One', '{Q}'),
+  ('00000000-0000-4000-8000-0000000007b2', 'Quiz Book Two', '{Q}');
+insert into public.book_tags (book_id, tag_id, source)
+select '00000000-0000-4000-8000-0000000007b1'::uuid, id, 'curated' from public.tags where slug = 'qz-g1'
+union all
+select '00000000-0000-4000-8000-0000000007b2'::uuid, id, 'curated' from public.tags where slug = 'qz-g2';
