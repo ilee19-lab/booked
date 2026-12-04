@@ -23,6 +23,11 @@ const BOOK_FOR_PROJECT: Record<string, string> = {
   "firefox-desktop": "Outlander",
 };
 const OTHER_BOOK = "Frankenstein"; // used for the I-2 "already on a shelf" case
+const REVIEW_BOOK_FOR_PROJECT: Record<string, string> = {
+  "chromium-desktop": "Dune",
+  "webkit-desktop": "Sapiens",
+  "firefox-desktop": "Educated",
+}; // used by the H2 write-review test (POST-2), one per engine
 
 async function gotoReady(page: Page, url: string) {
   await page.goto(url);
@@ -94,7 +99,7 @@ test.describe("F2 discover and save", () => {
       await page.getByLabel("Email").fill(viewer.email);
       await page.getByLabel("Password").fill(PASSWORD);
       await page.getByRole("button", { name: "Log in" }).click();
-      await expect(page).toHaveURL(/\/discover$/);
+      await expect(page).toHaveURL(/\/home$/);
 
       // D2 with two ratings: below the threshold, so no average and no count (D4a).
       await gotoReady(page, `/books/${bookId}`);
@@ -104,6 +109,27 @@ test.describe("F2 discover and save", () => {
 
       // Third rating, from a private reviewer the viewer does not follow.
       await postReview(hidden, bookId, 5, "PRIVATE review text");
+
+      // H1 feed (FEED-1): the public review with text appears; the rating-only review and the
+      // private reviewer's review do not.
+      await gotoReady(page, "/home");
+      await expect(
+        page.getByRole("heading", { level: 1, name: "Home" }),
+      ).toBeVisible();
+      await expect(page.getByRole("link", { name: "Home" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      const reviewerCard = page.getByRole("article", {
+        name: new RegExp(`@${reviewer.username}`),
+      });
+      await expect(reviewerCard).toContainText("A gripping, atmospheric read.");
+      await expect(reviewerCard).toContainText("Rated 4 out of 5");
+      await expect(page.getByText("PRIVATE review text")).toHaveCount(0);
+      await expect(
+        page.getByRole("article", { name: new RegExp(`@${viewer.username}`) }),
+      ).toHaveCount(0);
+      await expectNoAxeViolations(page);
 
       // F2 proper: D1 → D2 → Save → Back, with no reloads in between.
       await gotoReady(page, "/discover");
@@ -236,7 +262,7 @@ test.describe("F2 discover and save", () => {
     }
   });
 
-  test("empty My profile, and unknown or malformed book ids show Book not found", async ({
+  test("empty My profile, write a review, and unknown or malformed book ids show Book not found", async ({
     page,
   }, testInfo) => {
     // Needs a signed-in, onboarded reader; desktop projects only to stay within the Auth rate limit.
@@ -244,21 +270,118 @@ test.describe("F2 discover and save", () => {
       !BOOK_FOR_PROJECT[testInfo.project.name],
       "desktop projects only",
     );
+    test.setTimeout(90_000);
     const reader = await createReader("f2n");
     await completeOnboarding(reader);
     await gotoReady(page, "/login");
     await page.getByLabel("Email").fill(reader.email);
     await page.getByLabel("Password").fill(PASSWORD);
     await page.getByRole("button", { name: "Log in" }).click();
-    await expect(page).toHaveURL(/\/discover$/);
+    await expect(page).toHaveURL(/\/home$/);
 
-    // P1 for a reader with nothing saved: empty states with a next step.
+    // P1 for a reader with nothing saved yet: empty states with a next step.
     await page.getByRole("link", { name: "Profile" }).click();
     await expect(page).toHaveURL(/\/profile$/);
     await expect(page.getByText("Nothing saved yet")).toBeVisible();
     await expect(page.getByText("No reviews yet")).toBeVisible();
     await expect(page.getByText("No reading updates yet")).toBeVisible();
     await expectNoAxeViolations(page);
+
+    // H2 Write review (POST-2, F3 from D2): rating required, publish, one review per book.
+    const reviewTitle = REVIEW_BOOK_FOR_PROJECT[testInfo.project.name];
+    const reviewBookId = await bookIdByTitle(reader, reviewTitle);
+    try {
+      await gotoReady(page, `/books/${reviewBookId}`);
+      await page.getByRole("link", { name: "Write a review" }).click();
+      await expect(page).toHaveURL(
+        new RegExp(`/books/${reviewBookId}/review$`),
+      );
+      await page.waitForLoadState("networkidle");
+      await expect(page.getByText(/won't appear in the feed/)).toBeVisible();
+      await expectNoAxeViolations(page);
+      await page.getByRole("button", { name: "Publish" }).click();
+      await expect(page.getByText("Choose a rating")).toBeVisible();
+      // Click the visible star (the radio itself is visually hidden), then confirm it is checked.
+      await page.locator('label:has(input[aria-label="4 of 5 stars"])').click();
+      await expect(
+        page.getByRole("radio", { name: "4 of 5 stars" }),
+      ).toBeChecked();
+      await page
+        .getByLabel("Review (optional)")
+        .fill("Sand, politics and prophecy.");
+      await expect(page.getByText(/won't appear in the feed/)).toHaveCount(0);
+      await page.getByRole("button", { name: "Publish" }).click();
+      await expect(page).toHaveURL(
+        new RegExp(`/books/${reviewBookId}[?]published=review$`),
+      );
+      await expect(
+        page.getByRole("status").filter({ hasText: "Review published" }),
+      ).toBeVisible();
+      // Other readers may have reviewed this book too; check this reader's own review only.
+      const listed = page
+        .getByRole("region", { name: "Reviews" })
+        .getByRole("listitem")
+        .filter({ hasText: `@${reader.username}` });
+      await expect(listed).toHaveCount(1);
+      await expect(listed).toContainText("Sand, politics and prophecy.");
+      await expect(listed).toContainText("Rated 4 out of 5");
+
+      // H1 Load more: 21 reading updates by this reader guarantee more than one page.
+      const updates = Array.from({ length: 21 }, (_, i) => ({
+        book_id: reviewBookId,
+        post_type: "reading_update" as const,
+        update_type: "progress" as const,
+        progress_percent: i + 1,
+        body: null,
+      }));
+      for (const u of updates) {
+        const { error: upError } = await reader.client.from("posts").insert(u);
+        if (upError) throw upError;
+      }
+      await gotoReady(page, "/home");
+      const cards = page.getByRole("article");
+      await expect(cards).toHaveCount(20);
+      await expect(
+        page
+          .getByRole("article", { name: new RegExp(`@${reader.username}`) })
+          .first(),
+      ).toContainText("Progress · 21%"); // newest first (other tests may post too)
+      await page.getByRole("button", { name: "Load more" }).click();
+      await expect(
+        page.getByRole("status").filter({ hasText: /more posts? loaded/ }),
+      ).toBeVisible();
+      const ids = await page
+        .locator("article")
+        .evaluateAll((els) =>
+          els.map((e) => e.getAttribute("aria-labelledby")),
+        );
+      expect(ids.length).toBeGreaterThan(20);
+      expect(new Set(ids).size).toBe(ids.length); // no duplicates
+      await expect(page.getByText("Progress · 1%")).toBeVisible();
+      await expectNoAxeViolations(page);
+
+      // A second review of the same book is not possible: H2 shows the read-only state.
+      await gotoReady(page, `/books/${reviewBookId}/review`);
+      await expect(
+        page.getByText("You've already reviewed this book"),
+      ).toBeVisible();
+      await expect(page.getByRole("button", { name: "Publish" })).toHaveCount(
+        0,
+      );
+      const { error: dupError } = await reader.client.from("posts").insert({
+        book_id: reviewBookId,
+        post_type: "review",
+        rating: 1,
+        body: null,
+      });
+      expect(dupError?.code).toBe("23505");
+    } finally {
+      await reader.client
+        .from("posts")
+        .delete()
+        .eq("author_id", reader.id)
+        .eq("book_id", reviewBookId);
+    }
 
     for (const path of [
       "/books/00000000-0000-4000-8000-000000000000",

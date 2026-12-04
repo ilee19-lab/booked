@@ -1,8 +1,10 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { GENERIC_ERROR } from "@/lib/errors";
 import { getCurrentUser } from "@/lib/supabase/server";
-import { bookIdSchema } from "@/lib/validation";
+import { bookIdSchema, fieldErrors, reviewSchema } from "@/lib/validation";
+import { ALREADY_REVIEWED } from "./reviews";
 import type { ShelfStatus } from "./shelf";
 
 export type SaveResult = { status: ShelfStatus } | { error: string };
@@ -39,4 +41,30 @@ export async function saveToWantToRead(rawBookId: string): Promise<SaveResult> {
   // lose the grid position (spec 05 §5). The button shows the new state itself, D2 is rendered fresh
   // on every new visit, and D1's recommendations only change when the reader presses Refresh.
   return { status: data.status };
+}
+
+export type ReviewResult = { errors?: Record<string, string> };
+
+/**
+ * H2 publish (POST-2). Insert only, as the signed-in reader: the grant allows only
+ * (book_id, post_type, rating, body); author_id defaults to auth.uid() and the policy checks it.
+ * One review per reader and book: a unique-index conflict (23505) is "already reviewed", nothing is
+ * overwritten. On success, return to D2 with the "Review published" message.
+ */
+export async function publishReview(input: unknown): Promise<ReviewResult> {
+  const parsed = reviewSchema.safeParse(input);
+  if (!parsed.success) return { errors: fieldErrors(parsed.error) };
+  const { bookId, rating, body } = parsed.data;
+
+  const { supabase, user } = await getCurrentUser();
+  if (!user)
+    return { errors: { form: "Your session has ended. Please log in again." } };
+
+  const { error } = await supabase
+    .from("posts")
+    .insert({ book_id: bookId, post_type: "review", rating, body });
+  if (error?.code === "23505") return { errors: { form: ALREADY_REVIEWED } };
+  if (error) return { errors: { form: GENERIC_ERROR } };
+
+  redirect(`/books/${bookId}?published=review`);
 }

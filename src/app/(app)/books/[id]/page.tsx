@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PlaceholderCover } from "@/components/books/PlaceholderCover";
-import { EmptyState } from "@/components/ui/Status";
+import { EmptyState, SuccessMessage } from "@/components/ui/Status";
 import { SaveButton } from "@/features/books/components/SaveButton";
 import { getBookDetail } from "@/features/books/queries";
+import { REVIEW_PUBLISHED } from "@/features/books/reviews";
 import {
   authorLine,
   ratingSummary,
@@ -11,7 +13,10 @@ import {
   reviewRating,
 } from "@/features/discovery/format";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ published?: string }>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const book = await getBookDetail((await params).id);
@@ -19,15 +24,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // D2 Book detail (DISC-3/4/5). Order follows UX D2: cover, title and author → rating summary →
-// actions → description → reviews. Write review / Post update are omitted until H2 / H3 exist
-// (POST-2/3), so there are no dead ends (owner decision, DISC-2–5 plan). No page count (D10).
-export default async function BookPage({ params }: Props) {
+// actions → description → reviews. Write review opens H2 (POST-2); Post update is omitted until H3
+// exists (POST-3), so there are no dead ends. No page count (D10).
+export default async function BookPage({ params, searchParams }: Props) {
   const book = await getBookDetail((await params).id);
+  const published = (await searchParams).published === "review";
   if (!book) notFound();
   const author = authorLine(book.authors);
 
   return (
     <article className="flex flex-col gap-8">
+      {published ? <SuccessMessage>{REVIEW_PUBLISHED}</SuccessMessage> : null}
       <header className="flex flex-col gap-6 sm:flex-row">
         <div className="w-40 shrink-0 sm:w-48">
           <PlaceholderCover seed={book.id} title={book.title} author={author} />
@@ -47,6 +54,12 @@ export default async function BookPage({ params }: Props) {
             })}
           </p>
           <SaveButton bookId={book.id} initialStatus={book.shelfStatus} />
+          <Link
+            href={`/books/${book.id}/review`}
+            className="rounded-control border-border bg-surface hover:bg-surface-alt inline-flex min-h-11 items-center self-start border px-4 py-2 font-medium"
+          >
+            Write a review
+          </Link>
         </div>
       </header>
 

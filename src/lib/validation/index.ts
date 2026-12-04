@@ -89,6 +89,32 @@ export const browseCursorSchema = z.tuple([
 ]);
 export type BrowseCursor = z.infer<typeof browseCursorSchema>;
 
+/** H2 review (POST-2): rating 1–5 required; text optional, ≤ 5,000 (posts CHECK). Empty text → null. */
+export const REVIEW_BODY_MAX = 5000;
+export const reviewMessages = {
+  rating: "Choose a rating",
+  bodyLong: "Reviews can be up to 5,000 characters",
+} as const;
+export const reviewSchema = z.object({
+  bookId: bookIdSchema,
+  rating: z
+    .number({ error: reviewMessages.rating })
+    .int(reviewMessages.rating)
+    .min(1, reviewMessages.rating)
+    .max(5, reviewMessages.rating),
+  body: z
+    .string()
+    .max(REVIEW_BODY_MAX, reviewMessages.bodyLong)
+    .transform((v) => (v.trim() === "" ? null : v)),
+});
+export type ReviewInput = z.input<typeof reviewSchema>;
+
+/** H1 Load more cursor (FEED-1): the last item's created_at and post id. */
+export const feedCursorSchema = z.object({
+  createdAt: z.iso.datetime({ offset: true }),
+  postId: z.uuid(),
+});
+
 /** First error message per field, for showing inline errors. */
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};

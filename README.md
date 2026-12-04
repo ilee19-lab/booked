@@ -56,7 +56,7 @@ See [`docs/README.md`](docs/README.md) for the full recommended structure. Code 
 
 ## Run and demo the first vertical slice
 
-The slice (UX flows F1 and F2) is: sign up → verify email → log in → profile (O1) → privacy (O2) → reading quiz (O3) → recommendations (D1) → book page (D2) → Save to Want to Read → My profile (P1).
+The slice (UX flows F1, F2 and F3 from the book page) is: sign up → verify email → log in → profile (O1) → privacy (O2) → reading quiz (O3) → recommendations (D1) → book page (D2) → Save to Want to Read → write a review (H2) → Home feed (H1) → My profile (P1).
 
 **Before the demo (about 5 minutes)**
 
@@ -65,7 +65,7 @@ The slice (UX flows F1 and F2) is: sign up → verify email → log in → profi
 3. `npm run build`, then `npm start` and open http://localhost:3000 (the production build is faster than `npm run dev`).
 4. Open Mailpit at http://127.0.0.1:54324 in a second tab (local email catcher; no real email is sent).
 
-**Demo script (about 5 minutes)**
+**Demo script (about 7 minutes)**
 
 1. **Landing (G1):** what Booked. is; the example recommendations are static.
 2. **Sign up (G2):** email, password, a username (checked as you type: try one that is taken to show "Username taken"), display name, tick "I confirm I am 13 or older", **Create account** → "Check your email".
@@ -75,13 +75,15 @@ The slice (UX flows F1 and F2) is: sign up → verify email → log in → profi
 6. **Reading quiz (O3):** try Continue with no genre to show "Choose at least one genre"; pick up to 3 genres (the rest disable) → Continue → Continue → **Submit**.
 7. **Discover (D1):** up to 10 recommendations, each with "Because you like …"; scroll to **Browse** (all books A–Z, 24 per page) and use **Next page**.
 8. **Book page (D2):** open any card: title, author, first published year, rating summary ("Fewer than 3 ratings" until a book has 3), description, reviews. **Save to Want to Read** → "Saved to Want to Read". Press the browser's Back button: Discover returns to the same page and scroll position.
-9. **My profile (P1):** select **Profile** in the header: name, @username, bio, quiz interests, and the saved book under **Want to Read**.
-10. **Log out** → back on the landing page; opening `/discover` now goes to Log in.
+9. **Write a review (H2):** on the book page select **Write a review**, pick stars (arrow keys work too), add text → **Publish** → "Review published", and the review is listed on the book page. Opening Write a review again shows "You've already reviewed this book".
+10. **Home (H1):** select **Home**: your review appears in the feed. A rating-only review (no text) counts on the book page but never appears here.
+11. **My profile (P1):** select **Profile**: name, @username, bio, quiz interests, the saved book under **Want to Read**, and your review under **Reviews**.
+12. **Log out** → back on the landing page; opening `/home` now goes to Log in. Logging in again lands on Home.
 
 Notes for the presenter:
 
 - A saved book stays in "Recommended for you" until you press **Refresh** (recommendations are recalculated on Refresh, by design).
-- Ratings and reviews come from other readers; a fresh database has none, so every book shows "Fewer than 3 ratings" and "No reviews yet". Writing reviews (H2), the feed (H1), other readers' profiles (P3), settings and password reset are not built yet: see `docs/traceability/RTM.md` §7.
+- Ratings and reviews come from other readers; a fresh database has none, so every book shows "Fewer than 3 ratings" and "No reviews yet". Reading updates (H3), the Post button with its book picker, other readers' profiles (P3), settings and password reset are not built yet (deferred, not removed): see `docs/traceability/RTM.md` §7. To show other readers in the feed, sign up a second account in a private window and review a book there.
 - Each run of the demo needs a new email and username (they must be unique).
 
 **Automated version:** `npx playwright test --project=chromium-desktop` runs the same flows, including reviews from three readers (one private) and the P1 read-back (needs the local stack running). Local Auth allows 30 sign-ups and log-ins per 5 minutes, so run one browser engine at a time.

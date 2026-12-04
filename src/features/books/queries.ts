@@ -102,3 +102,45 @@ export const getBookDetail = cache(async function getBookDetail(
     ),
   };
 });
+
+export type ReviewTarget = {
+  book: { id: string; title: string; authors: string[] };
+  existing: { rating: number; body: string | null; createdAt: string } | null;
+};
+
+/** H2: the book plus the reader's own review of it, if any (one review per book, D3a). */
+export async function getReviewTarget(
+  rawId: string,
+): Promise<ReviewTarget | null> {
+  const parsed = bookIdSchema.safeParse(rawId);
+  if (!parsed.success) return null;
+  const id = parsed.data;
+  const { supabase, user } = await getCurrentUser();
+  if (!user) return null;
+
+  const [bookRes, ownRes] = await Promise.all([
+    supabase
+      .from("books")
+      .select("id, title, authors")
+      .eq("id", id)
+      .maybeSingle(),
+    supabase
+      .from("posts")
+      .select("rating, body, created_at")
+      .eq("author_id", user.id)
+      .eq("book_id", id)
+      .eq("post_type", "review")
+      .maybeSingle(),
+  ]);
+  if (bookRes.error || ownRes.error)
+    throw new Error("Could not load this book");
+  if (!bookRes.data) return null;
+  const own = ownRes.data;
+  return {
+    book: bookRes.data,
+    existing:
+      own && own.rating !== null
+        ? { rating: own.rating, body: own.body, createdAt: own.created_at }
+        : null,
+  };
+}

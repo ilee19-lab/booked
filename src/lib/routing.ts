@@ -1,14 +1,16 @@
 // Route protection rules (spec 01 §4, REQ-FND-04). Pure functions so they can be unit tested;
 // src/proxy.ts applies them on every request.
 
-/** Where a signed-in user with finished onboarding lands. H1 (Home) is not built yet, so Discover. */
-export const APP_HOME = "/discover";
+/** Where a signed-in user with finished onboarding lands: H1 Home feed (UX G3). */
+export const APP_HOME = "/home";
+/** Where the quiz ends: D1 recommendations (F1: O3 → D1). */
+export const DISCOVER = "/discover";
 export const ONBOARDING_START = "/onboarding/profile";
 export const LOGIN = "/login";
 
 const GUEST_ONLY = ["/login", "/signup"];
 const ONBOARDING_PREFIX = "/onboarding";
-const APP_PREFIXES = ["/discover", "/books", "/profile"];
+const APP_PREFIXES = ["/home", "/discover", "/books", "/profile"];
 
 export type Area = "guest-only" | "public" | "onboarding" | "app";
 

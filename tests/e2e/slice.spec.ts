@@ -147,9 +147,9 @@ test.describe("first vertical slice", () => {
     await page.getByRole("button", { name: "Refresh" }).click();
     await expect(page.getByRole("button", { name: "Refresh" })).toBeEnabled();
 
-    // Onboarding is complete, so the onboarding screens now send the reader to D1.
+    // Onboarding is complete, so the onboarding screens now send the reader to H1 (Home).
     await gotoReady(page, "/onboarding/profile");
-    await expect(page).toHaveURL(/\/discover$/);
+    await expect(page).toHaveURL(/\/home$/);
   });
 
   test("sign-up errors: 13+ required and username taken", async ({ page }) => {

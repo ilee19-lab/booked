@@ -115,3 +115,12 @@ One entry per significant AI interaction (a plan, a generated file, a review). K
 - Accepted / changed / rejected: Edit profile and Settings omitted from P1 until P2 / S1 exist (same no-dead-ends rule as D2). Manual walkthrough at 320, 375 and 1440 px found that "Log out" wrapped onto two lines on phones once Profile joined the header; spacing tightened on small screens (no horizontal overflow at 320 px).
 - Checks run: see the PROF-1 row in RTM §6 and the milestone report.
 - Status: pending owner review; commit proposed, not made.
+
+### 2026-12-04 · Fresh-database rehearsal, POST-2 reviews, FEED-1 home feed
+- Tool / model: Claude Code (Opus 5.5), owner's Windows machine; local Supabase only.
+- Goal: verify the journey on a clean install, then use the time left before the Saturday deadline for the two most valuable deferred features (owner-approved plan: Reviews from D2 first, the feed second, Reading updates stays future work). Branch `saturday-reviews-feed` from `milestone-d-prof-1`; nothing committed.
+- Rehearsal: owner approved `supabase db reset`; target confirmed local (127.0.0.1:54322, no linked project). Migrations 1–12 and seed applied cleanly; pgTAP 286/0, verify green, Chromium and WebKit e2e green. No fixes needed.
+- Output: H2 `/books/[id]/review` (ReviewForm, `publishReview`, `getReviewTarget`, `reviewSchema`), "Write a review" and "Review published" on D2; H1 `/home` (FeedCard, FeedList with Load more, `getFeedPage`, `loadMoreFeed`, `feedCursorSchema`), Home link; returning readers now land on `/home` (UX G3) while the quiz still ends on D1 (F1); tests `review-form`, `feed`, extended e2e.
+- Accepted / changed / rejected: the star radios are visually hidden, so the e2e clicks the visible star like a user does (Playwright cannot click the hidden input). A manual review on Dune broke an e2e assumption that the book had no other reviews; the check now looks only at the test reader's own review. With four header items the header overflowed at 320 px; the links now wrap to a second row. The Post action and book picker were left out to fit the time (reviews are written from D2).
+- Checks run: see the POST-2 and FEED-1 rows in RTM §6 and the report.
+- Status: pending owner review; commit proposed, not made.

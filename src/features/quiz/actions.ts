@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { APP_HOME } from "@/lib/routing";
+import { DISCOVER } from "@/lib/routing";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { quizSubmissionSchema } from "@/lib/validation";
 
@@ -25,5 +25,5 @@ export async function submitQuiz(
     p_option_ids: parsed.data,
   });
   if (error) return { error: { code: error.code, message: error.message } };
-  redirect(APP_HOME);
+  redirect(DISCOVER); // F1: the quiz ends on D1 recommendations
 }
