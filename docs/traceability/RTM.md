@@ -107,3 +107,11 @@
 - **Resolution (owner, 3 Dec 2026):** SDD v1.5 takes precedence. In P0, FR-006 covers display name, biography, and profile image; reading interests come from the quiz and are shown read-only (FR-007). Manual interest editing and quiz retakes are delivered with FR-013 in P1.
 - **Effect on coverage:** FR-006 is traced as P0 for name, bio, image and P1 for interests. The P0 count in §4 is unchanged (28), since FR-006 stays a P0 row.
 - **Doc fix:** when the PRD PDF is amended (SDD §3), FR-006 should be reworded to match.
+
+## 6. Task progress (foundation)
+
+Foundation tasks implement no FR directly; they enable the rows above. Statuses follow the same scale.
+
+| Task | Enables | Tests in place | Status |
+|---|---|---|---|
+| FND-1 · Scaffold, lint/format, Vitest, Playwright, axe | NFR-002 (PW viewports 375/768/1440), NFR-003 (AX tooling), NFR-010 (structure), NFR-011 (PW Chromium, Firefox, WebKit); REQ-FND-03 / REQ-FND-08 static check | U smoke (Vitest + Testing Library); U `check-forbidden` (5 cases); PW + AX smoke on 9 projects; CI file (local only) | **Implemented, awaiting owner review** (4 Dec 2026). Firefox projects cannot launch on the owner's Windows machine (environment issue, see AI-LOG); Chromium and WebKit pass. Vercel project deferred by the owner. |

@@ -18,6 +18,7 @@ booked/
 │   │   └── 01–10 feature specs
 │   ├── decisions/OPEN-DECISIONS.md
 │   ├── decisions/SDD-AMENDMENT-M1-M2.md
+│   ├── sources/                   Unmodified copies: PRD.pdf, SDD v1.5 (Final), UI/UX Design Handoff
 │   ├── testing/TEST-PLAN.md
 │   ├── traceability/RTM.md
 │   ├── process/WORKFLOW.md

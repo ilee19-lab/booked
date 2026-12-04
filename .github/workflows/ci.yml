@@ -1,0 +1,51 @@
+# Continuous integration (spec 01 §11; TEST-PLAN §1).
+# Local file only until the owner approves a GitHub remote.
+# The pgTAP security suite is added in FND-3. The full 9-project browser matrix
+# (3 engines x 3 widths) is planned as a nightly run (TEST-PLAN §1); pull requests run Chromium only.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Type check, lint, format, unit tests, static check, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run check:forbidden
+      - run: npm run build
+
+  e2e:
+    name: Playwright + axe smoke (Chromium)
+    runs-on: ubuntu-latest
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --project=chromium-mobile --project=chromium-tablet --project=chromium-desktop
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

@@ -1,0 +1,11 @@
+# Keep LF line endings in the repository and the working tree on every OS.
+# Without this, Git for Windows (core.autocrlf=true) would check text files out with CRLF.
+* text=auto eol=lf
+
+# Binary files: never touch line endings or diff as text
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.webp binary
+*.ico  binary
