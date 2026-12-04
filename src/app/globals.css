@@ -1,6 +1,58 @@
 @import "tailwindcss";
 
 /*
- * Design tokens are added here, under @theme, in FND-5 (provisional, UX §11.2).
- * FND-1 sets no colors, fonts or spacing beyond Tailwind's defaults.
+ * Provisional design tokens (FND-5). UX §3.2 starting defaults only: [Open · Visual review #1].
+ * Components use these role names (bg-surface, text-muted, border-border, bg-accent ...), never raw colors,
+ * so the final palette can be swapped here without touching components.
+ * Contrast: every text/background pair below meets WCAG AA (4.5:1) on surface and surface-alt.
  */
+@theme {
+  --color-surface: #ffffff;
+  --color-surface-alt: #f6f4f0;
+  --color-text: #1c1a17;
+  --color-muted: #5b5650;
+  --color-border: #d9d4cc;
+  --color-accent: #8a3b12;
+  --color-accent-hover: #6f2f0e;
+  --color-accent-contrast: #ffffff;
+  --color-success: #1f6b3a;
+  --color-success-bg: #e8f4ec;
+  --color-warning: #7a4f00;
+  --color-danger: #b3261e;
+  --color-danger-bg: #fbeceb;
+  --color-focus: #1d4ed8;
+
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --radius-cover: 6px;
+
+  --font-sans:
+    ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-heading: Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
