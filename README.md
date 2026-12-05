@@ -34,7 +34,7 @@ Booked. is a social book discovery web application designed to help readers disc
 | Reviews              | Keyboard-accessible 1–5 star rating, optional text up to 5,000 characters, one review per book                                                                                                   | H2         |
 | Home feed            | Reviews and reading updates from readers the viewer is allowed to see, 20 per page with **Load more**                                                                                            | H1         |
 | My profile           | Name, @username, bio, follower counts, quiz interests, Want to Read, own reviews and updates                                                                                                     | P1         |
-| Security and privacy | Row Level Security on all 16 tables; 286 database security assertions (pgTAP)                                                                                                                    | —          |
+| Security and privacy | Row Level Security on all 16 tables; 312 database security assertions (pgTAP)                                                                                                                    | —          |
 | Accessibility        | Automated axe checks on every tested screen at phone, tablet and desktop widths                                                                                                                  | —          |
 
 ### Deferred features (still in scope, not removed)
@@ -112,7 +112,7 @@ Decision IDs refer to the SDD decision register (D-numbers) and [`OPEN-DECISIONS
 
 | Decision                                                                                                      | Why                                                                                               |
 | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Privacy is enforced by the database (RLS and SQL functions), not by page code                                 | One place to get it right; tested directly with 286 pgTAP assertions                              |
+| Privacy is enforced by the database (RLS and SQL functions), not by page code                                 | One place to get it right; tested directly with 312 pgTAP assertions                              |
 | 16-table MVP schema, simplified after a critical design review                                                | Supports every P0 requirement while staying manageable for one student developer                  |
 | Server code uses `supabase.auth.getUser()` only, never `getSession()`; no service-role key in app code        | `getUser()` verifies the session with Supabase; the service key would bypass all privacy rules    |
 | Username cannot change after sign-up (I-6, migration 11); profiles are written through one allowlisted action | Prevents impersonation and keeps links stable                                                     |
@@ -312,7 +312,7 @@ Everything runs on your machine in Docker. **Never** run `supabase link`, `supab
 | `npm run db:status` | Show local URLs (API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323`, Mailpit `http://127.0.0.1:54324`)   |
 | `npm run db:stop`   | Stop the stack (data is kept)                                                                                       |
 | `npm run db:reset`  | **Erase the local database** and rebuild it from `supabase/migrations`, then load `supabase/seed.sql`               |
-| `npm run db:test`   | Run the pgTAP security suite in `supabase/tests`: T1–T30 and T32–T34 (each file rolls back; no data is left behind) |
+| `npm run db:test`   | Run the pgTAP security suite in `supabase/tests`: T1–T30 and T32–T35 (each file rolls back; no data is left behind) |
 | `npm run db:types`  | Regenerate `src/lib/database.types.ts` from the local database (run after any approved migration)                   |
 
 Configuration is in `supabase/config.jsonc` (Supabase CLI 3.x; older docs call it `config.toml`). Realtime, Edge Functions and analytics are turned off because the MVP does not use them (SDD §4).
@@ -357,12 +357,12 @@ Notes for the presenter:
 
 ### Testing and verification results
 
-Final run on 4 Dec 2026, on the local Supabase stack (details in [`AI-PROCESS-SUMMARY.md`](docs/ai-log/AI-PROCESS-SUMMARY.md) §6 and [`RTM.md`](docs/traceability/RTM.md) §6):
+Latest full run on 4 Dec 2026, after the book covers work (commit `f4a9fb0`), on the local Supabase stack (details in [`AI-PROCESS-SUMMARY.md`](docs/ai-log/AI-PROCESS-SUMMARY.md) §6 and [`RTM.md`](docs/traceability/RTM.md) §6):
 
 | Check                                                                                        | Result                                                                                               |
 | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `npm run verify` (types, lint, format, unit and component tests, scan, build)                | 87/87 tests pass; build OK                                                                           |
-| `npm run db:test` (pgTAP T1–T30, T32–T34)                                                    | 286 assertions, 0 failing (3 skipped as deferred)                                                    |
+| `npm run verify` (types, lint, format, unit and component tests, scan, build)                | 92/92 tests pass; build OK                                                                           |
+| `npm run db:test` (pgTAP T1–T30, T32–T35)                                                    | 312 assertions, 0 failing (3 skipped as deferred)                                                    |
 | Playwright + axe, Chromium and WebKit at 375 / 768 / 1440 px                                 | 20 passed, 4 skipped by design, per engine                                                           |
 | GitHub Actions CI (first run, commit `d82d17e`): verify, pgTAP, Playwright + axe on Chromium | All 3 jobs passed ([run 47439872717](https://github.com/ilee19-lab/booked/actions/runs/47439872717)) |
 | Serious or critical accessibility issues                                                     | 0                                                                                                    |

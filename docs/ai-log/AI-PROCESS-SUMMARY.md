@@ -51,6 +51,7 @@ This saved time and kept the owner in control of every decision that matters.
 | 4 Dec | Milestone D | My profile page, demo script | Deadline moved to Saturday; scope reduced; reviews/feed deferred, not removed |
 | 4 Dec | Rehearsal, POST-2, FEED-1 | Rebuilt the database from scratch and re-ran everything; then reviews and the home feed | Approved the reset and the Saturday plan |
 | 4 Dec | Final testing (Sunday plan) | Full re-run of every check; this summary | — |
+| 4 Dec | Book covers (COVERS-A) | Matched the 32 seed books to Open Library, migration 13 with pgTAP T35, covers on D1, D2 and P1 through Next.js image handling | Narrowed D10 to the seed books; approved migration 13 (three fields, no page counts) and applying it without a reset; work kept on branch `covers-option-a` |
 
 Git history on `main`: nine local commits, each approved by the owner (`5c36f71` baseline through `b2f4e66` Saturday). With the owner's approval, the project was then published as the public repository https://github.com/ilee19-lab/booked (`main` at `d82d17e`, 4 Dec 2026).
 
@@ -117,6 +118,8 @@ Run on `main` at `b2f4e66`, local Supabase stack (Postgres 17.12), Node 24.22.0.
 | Accessibility (axe, serious and critical) | 0 issues on every tested screen |
 | GitHub Actions CI, first run (commit `d82d17e`) | **All 3 jobs passed**: verify, pgTAP, Playwright + axe on Chromium ([run 47439872717](https://github.com/ilee19-lab/booked/actions/runs/47439872717)) |
 
+**After the book covers work** (branch `covers-option-a`, commit `f4a9fb0`, 4 Dec 2026): `npm run verify` green with **92/92** tests in 14 files and 68 files scanned; pgTAP **312 assertions, 0 failing** (T35 26/26); Playwright + axe **20 passed, 4 skipped** on Chromium and on WebKit; 0 leftover test posts.
+
 The 4 skipped e2e tests are by design: the data-heavy journeys run once per engine at desktop width to stay under the local sign-in rate limit (30 per 5 minutes).
 
 ## 7. Limitations: what could not be verified
@@ -124,7 +127,7 @@ The 4 skipped e2e tests are by design: the data-heavy journeys run once per engi
 - **Firefox** does not start on this Windows build (a system library error), even after reinstalling. It is an environment issue, not an app issue, and it is untested.
 - **CI** could not run until the project was published. Its first GitHub Actions run (4 Dec 2026, commit `d82d17e`) passed all three jobs. The nightly 9-project browser matrix is planned but not set up.
 - **Hosted Supabase** has not been tested. Everything ran on the local stack only; SDD §17.2 asks for a hosted re-run, which waits for owner approval of a remote environment.
-- **Seed content** (quiz, tags, books) is a draft written by the AI, with placeholder covers. Real catalog import waits for decision D10.
+- **Seed content** (quiz, tags, books) is a draft written by the AI. The 32 seed books show real Open Library covers (D10 narrowed by the owner; the owner's check of the 32 matches is pending). Catalog import, page counts and feed covers still wait for the full D10 test.
 - **The owner's own walkthrough and visual review** remain the final acceptance step. The visual design is provisional.
 
 ## 8. Scope at submission
