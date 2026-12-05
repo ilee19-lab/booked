@@ -169,7 +169,9 @@ The owner approved real covers for the 32 seed books ("option A", recommendation
 
 **What this changes in the specs.** Where a spec or the UX spec says "placeholder cover until D10" (spec 05 REQ-DISC-02 and §4, UX §4.1, D1, D2), seed books now show their real cover, and the placeholder stays the fallback for any book without a cover or whose image fails (UX §4.2). Those documents are not edited; this section is the amendment.
 
-**Still deferred, not removed:** the cover in `get_feed` and on H1 feed cards (spec 07: "no cover in feed cards until the D10 follow-up migration adds it to `get_feed`"); page counts; Open Library search and external results (DISC-6); the starter catalog import. The G1 landing page keeps placeholder covers (static, no database access, D17).
+**Still deferred, not removed:** the cover in `get_feed` and on H1 feed cards (spec 07: "no cover in feed cards until the D10 follow-up migration adds it to `get_feed`"); page counts; Open Library search and external results (DISC-6); the starter catalog import.
+
+**G1 landing (owner decision, 4 Dec 2026, after the merge):** the four example books on the landing page show real covers. Their cover IDs are written into the page and match the owner-verified seed values, so the page still makes no data request and guests still have no table access (D17). Covers load through the same Next.js image handling, so a guest's browser never contacts Open Library; the placeholder remains the fallback.
 
 ## 7. Migrations and documentation required by §1
 

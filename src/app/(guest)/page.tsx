@@ -1,13 +1,19 @@
 import Link from "next/link";
-import { PlaceholderCover } from "@/components/books/PlaceholderCover";
+import { BookCover } from "@/components/books/BookCover";
 
 // G1 Landing (UX §5): static only. No data request and no guest table access (D17).
-// The example books are illustrative and are not links to app data.
+// The example books are illustrative and are not links to app data. Their cover IDs are written here (owner
+// decision, 4 Dec 2026) and match the owner-verified seed values (docs/testing/D10-SEED-COVER-CHECK.md), so real
+// covers show without reading the database; the placeholder still appears if an image fails.
 const EXAMPLES = [
-  { title: "The Hobbit", author: "J.R.R. Tolkien" },
-  { title: "Project Hail Mary", author: "Andy Weir" },
-  { title: "Pride and Prejudice", author: "Jane Austen" },
-  { title: "The Thursday Murder Club", author: "Richard Osman" },
+  { title: "The Hobbit", author: "J.R.R. Tolkien", coverId: 14627509 },
+  { title: "Project Hail Mary", author: "Andy Weir", coverId: 11200092 },
+  { title: "Pride and Prejudice", author: "Jane Austen", coverId: 14348537 },
+  {
+    title: "The Thursday Murder Club",
+    author: "Richard Osman",
+    coverId: 10201431,
+  },
 ];
 
 export default function LandingPage() {
@@ -50,10 +56,12 @@ export default function LandingPage() {
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {EXAMPLES.map((b) => (
             <li key={b.title} className="flex flex-col gap-2">
-              <PlaceholderCover
+              <BookCover
+                coverId={b.coverId}
                 seed={b.title}
                 title={b.title}
                 author={b.author}
+                sizes="(min-width: 640px) 25vw, 45vw"
               />
               <p className="font-semibold">{b.title}</p>
               <p className="text-muted text-sm">{b.author}</p>

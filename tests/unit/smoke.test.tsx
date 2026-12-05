@@ -17,4 +17,18 @@ describe("G1 landing page", () => {
       "/login",
     );
   });
+
+  it("shows real covers for the four example books, decorative, from fixed cover IDs", () => {
+    render(<LandingPage />);
+    const covers = screen.getAllByTestId("book-cover");
+    expect(covers).toHaveLength(4);
+    for (const [img, id] of covers.map(
+      (c, i) => [c, [14627509, 11200092, 14348537, 10201431][i]] as const,
+    )) {
+      expect(img).toHaveAttribute("alt", "");
+      expect(decodeURIComponent(img.getAttribute("src") ?? "")).toContain(
+        `https://covers.openlibrary.org/b/id/${id}-L.jpg`,
+      );
+    }
+  });
 });
