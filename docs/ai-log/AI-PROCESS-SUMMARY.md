@@ -127,7 +127,7 @@ The 4 skipped e2e tests are by design: the data-heavy journeys run once per engi
 - **Firefox** does not start on this Windows build (a system library error), even after reinstalling. It is an environment issue, not an app issue, and it is untested.
 - **CI** could not run until the project was published. Its first GitHub Actions run (4 Dec 2026, commit `d82d17e`) passed all three jobs. The nightly 9-project browser matrix is planned but not set up.
 - **Hosted Supabase** has not been tested. Everything ran on the local stack only; SDD §17.2 asks for a hosted re-run, which waits for owner approval of a remote environment.
-- **Seed content** (quiz, tags, books) is a draft written by the AI. The 32 seed books show real Open Library covers (D10 narrowed by the owner; the owner's check of the 32 matches is pending). Catalog import, page counts and feed covers still wait for the full D10 test.
+- **Seed content** (quiz, tags, books) is a draft written by the AI. The 32 seed books show real Open Library covers (D10 narrowed by the owner; the owner checked all 32 matches). Catalog import, page counts and feed covers still wait for the full D10 test.
 - **The owner's own walkthrough and visual review** remain the final acceptance step. The visual design is provisional.
 
 ## 8. Scope at submission

@@ -162,7 +162,7 @@ The owner approved real covers for the 32 seed books ("option A", recommendation
 
 | | Decision |
 |---|---|
-| **A · Scope** | D10 is narrowed to the 32 seed books, each matched to Open Library and checked by hand (`docs/testing/D10-SEED-COVER-CHECK.md`: 32/32 works, 32/32 covers; owner verification pending). **Future catalog imports stay conditional** on the full D10 test (50 titles) and the T30 merge rehearsal. |
+| **A · Scope** | D10 is narrowed to the 32 seed books, each matched to Open Library and checked by hand (`docs/testing/D10-SEED-COVER-CHECK.md`: 32/32 works, 32/32 covers; verified by the owner on 4 Dec 2026, all 32 match). **Future catalog imports stay conditional** on the full D10 test (50 titles) and the T30 merge rehearsal. |
 | **B · Migration 13** | `20261204220013_book_covers.sql` adds `ol_work_id`, `cover_id` and `cover_edition_key` to `books` (nullable; format checks; `ol_work_id` unique). **`page_count_median` stays out.** No RLS, policy or grant changes. Verified by T35 (26 assertions). |
 | **C · Image loading** | Option 2: covers load through Next.js image handling. The app server fetches the cover from `covers.openlibrary.org` (only `/b/id/…` paths are allowed), follows Open Library's redirect to archive.org, resizes and caches it for 30 days. Readers' browsers never contact Open Library. Redirect handling was verified before building (200, image/webp). |
 | **D · Local database** | Migration 13 and the 32 verified values were applied to the existing local database without a reset; demo accounts kept. |
